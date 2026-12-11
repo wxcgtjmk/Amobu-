@@ -209,65 +209,19 @@
       width: 100%;
       background-color: var(--bg-surface);
       padding-top: 8px;
-      padding-bottom: calc(12px + env(safe-area-inset-bottom, 16px));
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 20px));
       transform: translateZ(0);
       -webkit-transform: translateZ(0);
     }
     .amobu-main-wrap {
-      padding-bottom: calc(124px + env(safe-area-inset-bottom, 24px));
+      padding-bottom: calc(144px + env(safe-area-inset-bottom, 32px));
     }
-
-    /* 가로/세로 반응형 비율 및 레이아웃 균형 보정 */
-    @media (min-width: 768px) {
-      .amobu-shell-container {
-        max-width: min(920px, 90vw);
-      }
-      .amobu-nav-inner {
-        max-width: min(920px, 90vw);
-      }
-      .amobu-settings-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem;
-      }
-      .amobu-settings-grid > .sqm-card:first-child {
-        grid-column: 1 / -1;
-      }
+    /* 팝업 내부 하단 버튼이 아이폰 하단 내비게이션바 및 홈 인디케이터와 겹치지 않도록 안전 구역 확보 */
+    .amobu-modal-sheet {
+      max-height: calc(100dvh - 108px - env(safe-area-inset-bottom, 20px));
+      margin-bottom: calc(76px + env(safe-area-inset-bottom, 20px));
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 20px));
     }
-
-    @media (orientation: landscape) and (max-height: 540px) {
-      .amobu-shell-container {
-        max-width: min(860px, 94vw);
-      }
-      .amobu-nav-inner {
-        max-width: min(860px, 94vw);
-      }
-      .amobu-bottom-nav {
-        padding-top: 5px;
-        padding-bottom: calc(6px + env(safe-area-inset-bottom, 8px));
-      }
-      .amobu-main-wrap {
-        padding-bottom: calc(82px + env(safe-area-inset-bottom, 12px));
-      }
-    }
-
-    @media (orientation: landscape) and (min-width: 820px) and (min-height: 541px) {
-      .amobu-shell-container {
-        max-width: min(980px, 90vw);
-      }
-      .amobu-nav-inner {
-        max-width: min(980px, 90vw);
-      }
-      .amobu-settings-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem;
-      }
-      .amobu-settings-grid > .sqm-card:first-child {
-        grid-column: 1 / -1;
-      }
-    }
-
     /* 인쇄 / PDF 전용 스타일 */
     @media print {
       body * {
@@ -294,9 +248,9 @@
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
   <!-- 메인 앱 래퍼 -->
-  <div class="amobu-shell-container amobu-main-wrap w-full max-w-xl mx-auto min-h-screen flex flex-col">
+  <div class="amobu-main-wrap max-w-xl mx-auto min-h-screen flex flex-col">
     <!-- 헤더 & 좌측 상단 다중 가계부 전환 탭 -->
-    <header class="sticky top-0 z-30 px-4 sm:px-6 pt-3 pb-2.5 backdrop-blur-md border-b"
+    <header class="sticky top-0 z-30 px-4 pt-3 pb-2.5 backdrop-blur-md border-b"
       style="background-color: color-mix(in srgb, var(--bg-canvas) 88%, transparent); border-color: var(--border-crisp);">
       <div class="flex items-center justify-between gap-2 mb-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -319,17 +273,18 @@
     </header>
 
     <!-- 메인 콘텐츠 뷰포트 -->
-    <main id="app-main" class="flex-1 px-4 sm:px-6 pt-3 space-y-4"></main>
+    <main id="app-main" class="flex-1 px-4 pt-3 space-y-4"></main>
   </div>
 
   <!-- 하단 내비게이션 바 -->
-  <nav class="amobu-bottom-nav fixed left-0 right-0 z-30 border-t px-2 sm:px-6 pt-2 backdrop-blur-md"
+  <nav class="amobu-bottom-nav fixed left-0 right-0 z-30 border-t px-2 pt-2 backdrop-blur-md"
     style="background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent); border-color: var(--border-crisp);">
-    <div id="bottom-nav" class="amobu-nav-inner w-full max-w-xl mx-auto grid grid-cols-4 gap-1.5 sm:gap-3"></div>
+    <div id="bottom-nav" class="max-w-xl mx-auto grid grid-cols-4 gap-1.5"></div>
   </nav>
 
   <!-- 모달 컨테이너 -->
-  <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"></div>
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+    style="padding-bottom: calc(72px + env(safe-area-inset-bottom, 20px));"></div>
 
   <!-- 숨김 캔버스 & 인쇄 전용 영역 -->
   <canvas id="export-canvas" class="hidden"></canvas>
@@ -768,7 +723,7 @@
       simpleSubTab: "expense",
       analyticsView: "list",
       listGroupMode: "daily",
-      listTypeFilter: "all", // 'all' | 'income' | 'expense'
+      listTypeFilter: "all",
       multiSelectMode: false,
       selectedTxIds: [],
       categoryPeriodMode: "1m",
@@ -780,18 +735,16 @@
       chartTargetType: "expense",
       budgetTabPeriod: "monthly",
       settingsBudgetTabPeriod: "monthly",
-      settingsRecTabType: "expense", // 설정 8번 정기 지출 / 정기 수입 구분 탭
+      settingsRecTabType: "expense",
       formLocationEnabled: true,
       formReceiptDataUrl: "",
       formDetectedLocation: "",
-      // 기록 탭 정기 등록 전용 상태
       proIsRecurring: false,
       proRecFreq: "monthly",
       proRecWeekdays: [1],
       proRecDaysOfMonth: [new Date().getDate()],
       proRecYearDate: "",
       proShowHiddenSettings: false,
-      // 추출 및 설정 일괄적용
       exportLedgerId: "all",
       exportStartDate: "",
       exportEndDate: "",
@@ -835,14 +788,12 @@
       return new Date(now.getTime() - offset).toISOString().slice(0, 10);
     }
 
-    // X월의 X주차 계산 헬퍼 (달력 기준 해당 월의 몇 번째 주인지 계산)
     function getMonthWeekLabel(dateStr) {
       const d = new Date((dateStr || getTodayDateStr()).slice(0, 10) + "T12:00:00");
       if (Number.isNaN(d.getTime())) return dateStr;
       const month = d.getMonth() + 1;
       const dayOfMonth = d.getDate();
       const firstDay = new Date(d.getFullYear(), d.getMonth(), 1);
-      // 월요일 시작 주 기준 오프셋 (월=0, 화=1, ..., 일=6)
       const firstWeekdayMonStart = (firstDay.getDay() + 6) % 7;
       const weekOfMonth = Math.ceil((dayOfMonth + firstWeekdayMonStart) / 7);
       return `${month}월의 ${weekOfMonth}주차`;
@@ -926,7 +877,6 @@
       return map[group] || group || "기타";
     }
 
-    // 정기 주기 및 날짜 포맷 헬퍼 (매일 / 매주 / 매월 / 매년 - 복수 요일/일자 지원)
     function formatRecurringSchedule(rec) {
       const freq = rec?.frequency || "monthly";
       const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
@@ -953,10 +903,8 @@
       return `매월 ${sortedDoms.map((d) => d + "일").join(", ")}`;
     }
 
-    // 정기 항목이 특정 날짜(YYYY-MM-DD)에 해당하는지 판별 (시작 날짜 이후 조건 포함)
     function doesRecurringMatchDate(rec, dateStr) {
       if (!rec || !dateStr) return false;
-      // 해당 내역의 시작 날짜가 설정되어 있다면, 시작 날짜 이전은 적용하지 않음
       if (rec.startDate && dateStr < rec.startDate) return false;
 
       const target = new Date(dateStr + "T12:00:00");
@@ -985,7 +933,6 @@
       });
     }
 
-    // 시작일~종료일 사이 날짜 배열 생성
     function enumerateDatesInRange(startStr, endStr) {
       const result = [];
       const cur = new Date(startStr + "T12:00:00");
@@ -1005,7 +952,6 @@
       return result;
     }
 
-    // "앞으로도 계속 적용(continueForever: true)" 정기 항목 오늘까지 자동 동기화
     function syncOngoingRecurringTransactions() {
       const todayStr = getTodayDateStr();
       let added = 0;
@@ -1489,7 +1435,6 @@
       const hideExtraFields = uiState.proIsRecurring && !uiState.proShowHiddenSettings;
       const disableExtraFields = uiState.proIsRecurring;
 
-      // 주기별 날짜 선택 UI 생성
       const weekdayItems = [
         { val: 1, label: "월요일" },
         { val: 2, label: "화요일" },
@@ -1624,7 +1569,6 @@
               </div>
             </div>
 
-            <!-- 정기 지출/정기 수입 체크 시 나타나는 주기 & 날짜 선택 + 숨긴 설정 보기 토글 -->
             ${
               uiState.proIsRecurring
                 ? `
@@ -1660,7 +1604,6 @@
                     </div>
                     ${recDateSelectorHtml}
 
-                    <!-- 숨긴 설정 보기 토글 -->
                     <div class="pt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--border-crisp);">
                       <div>
                         <div class="text-xs font-bold">숨긴 설정 보기</div>
@@ -1686,7 +1629,6 @@
               </div>
             </div>
 
-            <!-- 상·하위 카테고리 독립 직접입력 지원 영역 -->
             <div class="sqm-elevated p-3 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold" style="color: var(--text-secondary);">
@@ -1732,7 +1674,6 @@
               </div>
             </div>
 
-            <!-- 지출/입금 수단 선택 -->
             <div class="sqm-elevated p-3 space-y-2">
               <div class="text-xs font-bold" style="color: var(--text-secondary);">
                 ${isExpense ? "지출 수단" : "입금 수단"}
@@ -1756,7 +1697,6 @@
               </div>
             </div>
 
-            <!-- 현시간 기록 (정기 체크 시 비활성화 및 숨김 / 숨긴 설정 보기 ON 시 다시 표시) -->
             <div id="pro-datetime-box" class="${hideExtraFields ? "hidden" : ""}" style="${disableExtraFields ? "opacity:0.65;" : ""}">
               <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">
                 날짜 및 시간 (현재 시간 자동입력·수정가능)
@@ -1765,7 +1705,6 @@
               <input id="pro-datetime" type="datetime-local" ${disableExtraFields ? "disabled" : ""} value="${getCurrentDatetimeLocal()}" class="sqm-input text-xs" />
             </div>
 
-            <!-- 위치 정보 입력 (정기 체크 시 비활성화 및 숨김 / 숨긴 설정 보기 ON 시 다시 표시) -->
             <div id="pro-location-wrapper" class="${locMode === "off" || hideExtraFields ? "hidden" : ""}" style="${disableExtraFields ? "opacity:0.65;" : ""}">
               <div class="sqm-elevated p-3 space-y-2">
                 <div class="flex items-center justify-between">
@@ -1793,7 +1732,6 @@
               </div>
             </div>
 
-            <!-- 영수증 사진 첨부 (정기 체크 시 비활성화 및 숨김 / 숨긴 설정 보기 ON 시 다시 표시) -->
             <div id="pro-receipt-wrapper" class="${hideExtraFields ? "hidden" : ""}" style="${disableExtraFields ? "opacity:0.65;" : ""}">
               <div class="sqm-elevated p-3 space-y-2">
                 <div class="flex items-center justify-between">
@@ -1821,7 +1759,6 @@
           </form>
         </section>
 
-        <!-- 최근 등록된 내역 -->
         <section class="sqm-card p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold">최근 기록 내역</h2>
@@ -1852,7 +1789,6 @@
         renderApp();
       });
 
-      // 정기 지출/수입 체크박스 및 주기 선택 바인딩
       const recurringChk = document.getElementById("pro-is-recurring");
       recurringChk?.addEventListener("change", () => {
         uiState.proIsRecurring = recurringChk.checked;
@@ -1912,7 +1848,6 @@
         renderApp();
       });
 
-      // 상·하위 카테고리 독립 직접입력 UI 동기화
       const mainCatEl = document.getElementById("pro-main-cat");
       const subCatEl = document.getElementById("pro-sub-cat");
       const customWrapper = document.getElementById("pro-custom-cat-wrapper");
@@ -1979,7 +1914,6 @@
       subCatEl.addEventListener("change", updateCustomCategoryInputsVisibility);
       populateSubCategoryOptions();
 
-      // 결제/입금 수단 연동
       const payGroupEl = document.getElementById("pro-pay-group");
       const payNameEl = document.getElementById("pro-pay-name");
       const payCustomEl = document.getElementById("pro-pay-custom-input");
@@ -2018,7 +1952,6 @@
         renderApp();
       });
 
-      // 영수증 사진 첨부
       const receiptFileEl = document.getElementById("pro-receipt-file");
       const receiptPreview = document.getElementById("pro-receipt-preview");
       const receiptImg = document.getElementById("pro-receipt-img");
@@ -2042,7 +1975,6 @@
         receiptPreview.classList.add("hidden");
       });
 
-      // 저장 제출
       document.getElementById("pro-record-form")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const amount = Number(document.getElementById("pro-amount").value);
@@ -2202,9 +2134,6 @@
 
     /* ==========================================================================
        10. [일반 Pro 모드 - 내역·분석 탭]
-       - 리스트 탭: 수입 / 지출 / 통합 버튼 구분
-       - 통합 확인 시 수익과 지출 합산 최종 플러스/마이너스 금액 표시
-       - 주 단위 보기: 기존 해당 주의 첫째날 표시 -> X월의 X주차 계산 표시로 변경
        ========================================================================== */
     function renderProAnalyticsView(container) {
       const views = [
@@ -2283,7 +2212,6 @@
       const selectedSet = new Set(uiState.selectedTxIds);
       const selectedTxs = txs.filter((t) => selectedSet.has(t.id));
 
-      // 현재 표시되는 내역의 수입 / 지출 / 최종 순수익(플러스·마이너스) 계산
       const totalIncomeSum = allLedgerTxs
         .filter((t) => t.type === "income")
         .reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -2330,7 +2258,7 @@
           `"${String(t.location || "").replace(/"/g, '""')}"`,
           t.createdIn === "simple" ? "심플모드" : "Pro모드"
         ]);
-        const csvContent = "﻿" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+        const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
         const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -2676,7 +2604,6 @@
         `
         : "";
 
-      // 수입 / 지출 / 통합 상단 요약 배너
       let typeSummaryHtml = "";
       if (uiState.listTypeFilter === "all") {
         typeSummaryHtml = `
@@ -2713,7 +2640,6 @@
 
       body.innerHTML = `
         <div class="sqm-card p-3 space-y-2.5 overflow-hidden">
-          <!-- 수입 / 지출 / 통합 구분 버튼 (목록보기 방식과 무관하게 항상 제공) -->
           <div class="grid grid-cols-3 gap-1.5 sqm-inset p-1">
             ${typeTabs
               .map((tt) => {
@@ -3211,7 +3137,7 @@
     }
 
     /* ==========================================================================
-       11. [일반 Pro 모드 - 예산 관리 탭] 일단위·주단위·월단위 탭으로 분류
+       11. [일반 Pro 모드 - 예산 관리 탭]
        ========================================================================== */
     function renderProBudgetView(container) {
       const periodTabs = [
@@ -3335,7 +3261,7 @@
 
       function renderModalContent() {
         modalRoot.innerHTML = `
-          <div class="sqm-card w-full sm:max-w-md p-4 sm:p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
+          <div class="sqm-card amobu-modal-sheet w-full sm:max-w-md p-4 sm:p-5 space-y-3.5 overflow-y-auto">
             <div class="flex items-start justify-between gap-2 pb-2.5 border-b" style="border-color: var(--border-crisp);">
               <div>
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -3603,15 +3529,15 @@
       },
       {
         num: 6,
-        code: "06. 지출 분류",
-        title: "카테고리 (지출)",
-        desc: "기존 메인 카테고리를 선택하거나 새 메인 카테고리를 직접 입력해 하위 카테고리를 추가하세요.",
-        subDesc: "지출 메인·하위 카테고리 추가, 수정, 삭제"
+        code: "06. 지출·수입 분류",
+        title: "카테고리 (지출 / 수입)",
+        desc: "설정 열기 버튼을 누르면 지출 카테고리, 수입 카테고리 중 선택하여 관리할 수 있습니다.",
+        subDesc: "지출·수입 메인 및 하위 카테고리 추가, 수정, 삭제"
       },
       {
         num: 7,
-        code: "07. 수입 분류 & 자동저장",
-        title: "카테고리 (수입) & 새 카테고리 자동저장",
+        code: "07. 새 카테고리 자동저장",
+        title: "새 카테고리 자동저장 설정",
         desc: "기록 탭에서 직접 입력한 새 카테고리를 기존 목록에 저장할지 선택합니다.",
         subDesc: "Off (미사용) · On (자동저장 사용) · Manual (입력시 저장선택)"
       },
@@ -3647,7 +3573,7 @@
 
     function renderSettingsView(container) {
       container.innerHTML = `
-        <div class="amobu-settings-grid space-y-2.5 sm:space-y-0 pb-6">
+        <div class="space-y-2.5 pb-6">
           <div class="sqm-card p-3.5">
             <div class="text-xs font-bold" style="color: var(--accent-wood);">설정 메뉴 (1 ~ 11)</div>
             <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">각 항목 버튼을 누르면 해당 설정 팝업이 열립니다.</p>
@@ -3677,12 +3603,12 @@
       });
     }
 
-    // 설정 8번: "앞으로도 계속 적용할까요?" 확인 팝업 (중첩 모달)
     function openRecurringContinuePrompt({ startStr, endStr, onConfirm }) {
       const overlay = document.createElement("div");
       overlay.className = "fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4";
+      overlay.style.paddingBottom = "calc(80px + env(safe-area-inset-bottom, 20px))";
       overlay.innerHTML = `
-        <div class="sqm-card w-full max-w-sm p-5 space-y-4">
+        <div class="sqm-card amobu-modal-sheet w-full max-w-sm p-5 space-y-4 overflow-y-auto">
           <div class="space-y-1.5">
             <div class="text-xs font-bold" style="color: var(--accent-wood);">정기 내역 적용 확인</div>
             <h3 class="text-base font-bold">앞으로도 계속 적용할까요?</h3>
@@ -3720,7 +3646,6 @@
       });
     }
 
-    // 설정 8번 전용: 주기별 반복 일자/요일 옵션 HTML 및 값 읽기 헬퍼
     function renderRecRepeatTargetSelectOptions(freq, selectedVal) {
       if (freq === "monthly") {
         return Array.from({ length: 31 }, (_, i) => i + 1)
@@ -3891,7 +3816,7 @@
                 <input id="edit-ledger-name" type="text" placeholder="수정할 가계부 명" class="sqm-input text-xs" />
                 <input id="edit-ledger-sub" type="text" placeholder="수정할 부제목" class="sqm-input text-xs" />
               </div>
-              <button type="button" id="save-edit-ledger-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">저장</button>
+              <button type="button" id="save-edit-ledger-btn" class="sqm-btn sqm-btn-primary w-full py-2.5 text-xs">저장</button>
             </div>
           </div>
         `;
@@ -3944,13 +3869,42 @@
                 <select id="edit-pay-item-select" class="sqm-input text-xs col-span-2"></select>
               </div>
               <input id="edit-pay-name" type="text" placeholder="수정할 수단 이름 입력" class="sqm-input text-xs" />
-              <button type="button" id="save-edit-pay-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">저장</button>
+              <button type="button" id="save-edit-pay-btn" class="sqm-btn sqm-btn-primary w-full py-2.5 text-xs">저장</button>
             </div>
           </div>
         `;
       } else if (sectionNum === 6) {
+        // 설정 6번: 먼저 '지출 카테고리' 또는 '수입 카테고리' 둘 중 하나를 고르는 선택 팝업 표시
         bodyHtml = `
-          <div class="space-y-3">
+          <div id="cat-picker-view" class="space-y-3 py-1">
+            <div class="text-xs font-semibold" style="color: var(--text-secondary);">관리할 카테고리를 선택해 주세요.</div>
+            <button type="button" id="btn-choose-exp-cat" class="sqm-btn w-full p-4 text-left flex items-center justify-between gap-3"
+              style="background-color: var(--bg-elevated); border-color: var(--expense-color);">
+              <div>
+                <div class="text-sm font-bold" style="color: var(--expense-color);">지출 카테고리</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">
+                  현재 ${state.expenseCategories.length}개 메인 카테고리 등록됨 · 추가/수정/삭제
+                </div>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-[8px]" style="background-color: var(--expense-bg); color: var(--expense-color);">선택 ›</span>
+            </button>
+            <button type="button" id="btn-choose-inc-cat" class="sqm-btn w-full p-4 text-left flex items-center justify-between gap-3"
+              style="background-color: var(--bg-elevated); border-color: var(--income-color);">
+              <div>
+                <div class="text-sm font-bold" style="color: var(--income-color);">수입 카테고리</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">
+                  현재 ${state.incomeCategories.length}개 메인 카테고리 등록됨 · 추가/수정/삭제
+                </div>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-[8px]" style="background-color: var(--income-bg); color: var(--income-color);">선택 ›</span>
+            </button>
+          </div>
+
+          <div id="cat-expense-panel" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold" style="color: var(--expense-color);">지출 카테고리 관리</span>
+              <button type="button" id="btn-back-cat-picker-from-exp" class="sqm-btn px-2.5 py-1 text-[11px]" style="background-color: var(--bg-elevated);">← 종류 다시 선택</button>
+            </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <select id="exp-cat-main-select" class="sqm-input text-xs ${hasExpMains ? "" : "hidden"}">
@@ -3988,13 +3942,15 @@
                 <input id="edit-exp-main-input" type="text" placeholder="수정할 메인 카테고리" class="sqm-input text-xs" />
                 <input id="edit-exp-sub-input" type="text" placeholder="수정할 하위 카테고리" class="sqm-input text-xs" />
               </div>
-              <button type="button" id="save-edit-exp-cat-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">저장</button>
+              <button type="button" id="save-edit-exp-cat-btn" class="sqm-btn sqm-btn-primary w-full py-2.5 text-xs">저장</button>
             </div>
           </div>
-        `;
-      } else if (sectionNum === 7) {
-        bodyHtml = `
-          <div class="space-y-3">
+
+          <div id="cat-income-panel" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold" style="color: var(--income-color);">수입 카테고리 관리</span>
+              <button type="button" id="btn-back-cat-picker-from-inc" class="sqm-btn px-2.5 py-1 text-[11px]" style="background-color: var(--bg-elevated);">← 종류 다시 선택</button>
+            </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <select id="inc-cat-main-select" class="sqm-input text-xs ${hasIncMains ? "" : "hidden"}">
@@ -4032,48 +3988,50 @@
                 <input id="edit-inc-main-input" type="text" placeholder="수정할 메인 카테고리" class="sqm-input text-xs" />
                 <input id="edit-inc-sub-input" type="text" placeholder="수정할 하위 카테고리" class="sqm-input text-xs" />
               </div>
-              <button type="button" id="save-edit-inc-cat-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">저장</button>
+              <button type="button" id="save-edit-inc-cat-btn" class="sqm-btn sqm-btn-primary w-full py-2.5 text-xs">저장</button>
             </div>
-
-            <div class="pt-3 border-t space-y-2" style="border-color: var(--border-crisp);">
-              <div>
-                <h4 class="text-xs font-bold">새 카테고리 자동저장</h4>
-                <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">기록 탭에서 직접 입력한 새 카테고리를 기존 목록에 저장할지 선택합니다.</p>
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                ${[
-                  { id: "off", title: "Off", desc: "미사용" },
-                  { id: "on", title: "On", desc: "자동저장 사용" },
-                  { id: "manual", title: "Manual", desc: "입력시 저장선택" }
-                ]
-                  .map((opt) => {
-                    const active = state.settings.categoryAutoSave === opt.id;
-                    return `
-                      <button type="button" data-cat-autosave="${opt.id}" class="cat-autosave-btn sqm-elevated p-2 text-center transition-all"
-                        style="
-                          background-color: ${active ? "var(--accent-primary)" : "var(--bg-elevated)"};
-                          color: ${active ? "var(--accent-primary-fg)" : "var(--text-primary)"};
-                          border-color: ${active ? "var(--accent-primary)" : "var(--border-crisp)"};
-                        ">
-                        <div class="text-xs font-bold">${opt.title}</div>
-                        <div class="text-[10px] opacity-80 mt-0.5">${opt.desc}</div>
-                      </button>
-                    `;
-                  })
-                  .join("")}
-              </div>
+          </div>
+        `;
+      } else if (sectionNum === 7) {
+        // 설정 7번: 새 카테고리 자동저장 전용
+        bodyHtml = `
+          <div class="space-y-3">
+            <div>
+              <h4 class="text-xs font-bold">새 카테고리 자동저장</h4>
+              <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">기록 탭에서 직접 입력한 새 카테고리를 기존 목록에 저장할지 선택합니다.</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${[
+                { id: "off", title: "Off", desc: "미사용" },
+                { id: "on", title: "On", desc: "자동저장 사용" },
+                { id: "manual", title: "Manual", desc: "입력시 저장선택" }
+              ]
+                .map((opt) => {
+                  const active = state.settings.categoryAutoSave === opt.id;
+                  return `
+                    <button type="button" data-cat-autosave="${opt.id}" class="cat-autosave-btn sqm-elevated p-2.5 text-center transition-all"
+                      style="
+                        background-color: ${active ? "var(--accent-primary)" : "var(--bg-elevated)"};
+                        color: ${active ? "var(--accent-primary-fg)" : "var(--text-primary)"};
+                        border-color: ${active ? "var(--accent-primary)" : "var(--border-crisp)"};
+                      ">
+                      <div class="text-xs font-bold">${opt.title}</div>
+                      <div class="text-[10px] opacity-80 mt-0.5">${opt.desc}</div>
+                    </button>
+                  `;
+                })
+                .join("")}
             </div>
           </div>
         `;
       } else if (sectionNum === 8) {
-        const activeRecType = uiState.settingsRecTabType; // 'expense' | 'income'
+        const activeRecType = uiState.settingsRecTabType;
         const expenseRecs = state.recurringTemplates.filter((r) => r.type === "expense");
         const incomeRecs = state.recurringTemplates.filter((r) => r.type === "income");
         const currentTabRecs = activeRecType === "income" ? incomeRecs : expenseRecs;
 
         bodyHtml = `
           <div class="space-y-3">
-            <!-- 1. 기간 선택 후 정기 내역 일괄적용 -->
             <div class="sqm-elevated p-3 space-y-2 overflow-hidden">
               <div class="text-xs font-bold" style="color: var(--text-secondary);">기간 선택 후 적용</div>
               <p class="text-[11px] leading-relaxed" style="color: var(--text-muted);">
@@ -4094,7 +4052,6 @@
               </button>
             </div>
 
-            <!-- 2. 정기 지출 / 정기 수입 등록 폼 -->
             <div class="sqm-elevated p-3 space-y-2.5">
               <div class="text-xs font-bold" style="color: var(--text-secondary);">새 정기 지출 / 수입 등록</div>
               <div class="grid grid-cols-3 gap-2">
@@ -4134,7 +4091,6 @@
               <button type="button" id="add-rec-btn" class="sqm-btn sqm-btn-primary w-full py-2 text-xs">+ 정기 항목 등록</button>
             </div>
 
-            <!-- 3. 등록된 정기 지출 / 정기 수입 탭 구분 목록 -->
             <div class="space-y-2">
               <div class="grid grid-cols-2 gap-1.5 sqm-inset p-1">
                 <button type="button" data-rec-tab-type="expense"
@@ -4188,7 +4144,6 @@
               </div>
             </div>
 
-            <!-- 4. 등록된 정기 지출·수입 수정 -->
             <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-crisp);">
               <h4 class="text-xs font-bold">${activeRecType === "income" ? "정기 수입 수정" : "정기 지출 수정"}</h4>
               <select id="edit-rec-select" class="sqm-input text-xs">
@@ -4235,7 +4190,7 @@
                   <select id="edit-rec-repeat-target" class="sqm-input text-xs"></select>
                 </div>
               </div>
-              <button type="button" id="save-edit-rec-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">저장</button>
+              <button type="button" id="save-edit-rec-btn" class="sqm-btn sqm-btn-primary w-full py-2.5 text-xs">저장</button>
             </div>
           </div>
         `;
@@ -4339,7 +4294,7 @@
                   <span>설정한 금액만큼 예산이 남으면 알림 ON</span>
                 </label>
               </div>
-              <button type="button" id="save-edit-bud-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">저장</button>
+              <button type="button" id="save-edit-bud-btn" class="sqm-btn sqm-btn-primary w-full py-2.5 text-xs">저장</button>
             </div>
           </div>
         `;
@@ -4410,7 +4365,7 @@
       }
 
       modalRoot.innerHTML = `
-        <div class="sqm-card w-full sm:max-w-md p-4 sm:p-5 space-y-3.5 max-h-[88vh] overflow-y-auto overflow-x-hidden">
+        <div class="sqm-card amobu-modal-sheet w-full sm:max-w-md p-4 sm:p-5 space-y-3.5 overflow-y-auto overflow-x-hidden">
           <div class="flex items-start justify-between gap-2 pb-2.5 border-b" style="border-color: var(--border-crisp);">
             <div class="min-w-0">
               <div class="text-xs font-bold" style="color: var(--accent-wood);">${escapeHtml(meta.code)}</div>
@@ -4432,7 +4387,6 @@
       };
       document.getElementById("close-settings-modal")?.addEventListener("click", closeSettingsModal);
 
-      // 섹션별 이벤트 바인딩
       if (sectionNum === 1) {
         document.getElementById("setting-simple-toggle")?.addEventListener("click", () => {
           state.settings.simpleMode = !state.settings.simpleMode;
@@ -4605,6 +4559,24 @@
       }
 
       if (sectionNum === 6) {
+        const pickerView = document.getElementById("cat-picker-view");
+        const expPanel = document.getElementById("cat-expense-panel");
+        const incPanel = document.getElementById("cat-income-panel");
+
+        function showCategoryPanel(panelName) {
+          pickerView?.classList.add("hidden");
+          expPanel?.classList.add("hidden");
+          incPanel?.classList.add("hidden");
+          if (panelName === "expense") expPanel?.classList.remove("hidden");
+          else if (panelName === "income") incPanel?.classList.remove("hidden");
+          else pickerView?.classList.remove("hidden");
+        }
+
+        document.getElementById("btn-choose-exp-cat")?.addEventListener("click", () => showCategoryPanel("expense"));
+        document.getElementById("btn-choose-inc-cat")?.addEventListener("click", () => showCategoryPanel("income"));
+        document.getElementById("btn-back-cat-picker-from-exp")?.addEventListener("click", () => showCategoryPanel("picker"));
+        document.getElementById("btn-back-cat-picker-from-inc")?.addEventListener("click", () => showCategoryPanel("picker"));
+
         const expMainSel = document.getElementById("exp-cat-main-select");
         const expMainInp = document.getElementById("exp-cat-main-input");
         if (expMainSel && expMainInp) {
@@ -4636,6 +4608,7 @@
           saveState();
           showToast("지출 카테고리가 저장되었습니다.", "success");
           openSettingsModal(6);
+          document.getElementById("btn-choose-exp-cat")?.click();
         });
 
         modalRoot.querySelectorAll(".del-exp-cat-btn").forEach((btn) => {
@@ -4643,6 +4616,7 @@
             state.expenseCategories.splice(Number(btn.dataset.delExpCat), 1);
             saveState();
             openSettingsModal(6);
+            document.getElementById("btn-choose-exp-cat")?.click();
           });
         });
 
@@ -4706,10 +4680,9 @@
           saveState();
           showToast("지출 카테고리가 수정되었습니다.", "success");
           openSettingsModal(6);
+          document.getElementById("btn-choose-exp-cat")?.click();
         });
-      }
 
-      if (sectionNum === 7) {
         const incMainSel = document.getElementById("inc-cat-main-select");
         const incMainInp = document.getElementById("inc-cat-main-input");
         if (incMainSel && incMainInp) {
@@ -4740,14 +4713,16 @@
           }
           saveState();
           showToast("수입 카테고리가 저장되었습니다.", "success");
-          openSettingsModal(7);
+          openSettingsModal(6);
+          document.getElementById("btn-choose-inc-cat")?.click();
         });
 
         modalRoot.querySelectorAll(".del-inc-cat-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.incomeCategories.splice(Number(btn.dataset.delIncCat), 1);
             saveState();
-            openSettingsModal(7);
+            openSettingsModal(6);
+            document.getElementById("btn-choose-inc-cat")?.click();
           });
         });
 
@@ -4810,9 +4785,12 @@
           }
           saveState();
           showToast("수입 카테고리가 수정되었습니다.", "success");
-          openSettingsModal(7);
+          openSettingsModal(6);
+          document.getElementById("btn-choose-inc-cat")?.click();
         });
+      }
 
+      if (sectionNum === 7) {
         modalRoot.querySelectorAll(".cat-autosave-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.settings.categoryAutoSave = btn.dataset.catAutosave;
@@ -4824,7 +4802,6 @@
       }
 
       if (sectionNum === 8) {
-        // 등록된 정기 지출 / 정기 수입 탭 전환 버튼
         modalRoot.querySelectorAll(".rec-list-tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             uiState.settingsRecTabType = btn.dataset.recTabType;
@@ -4832,7 +4809,6 @@
           });
         });
 
-        // 등록 폼: 주기 선택(매일 / 매주 / 매월 / 매년)에 따른 반복 일자 선택 연동
         const recFreqEl = document.getElementById("rec-freq");
         const recRepeatTargetEl = document.getElementById("rec-repeat-target");
         const recRepeatLabelEl = document.getElementById("rec-repeat-target-label");
@@ -4868,7 +4844,6 @@
           uiState.recBatchEndDate = e.target.value;
         });
 
-        // 기간 선택 후 적용 (각 항목에 설정된 시작 날짜 이후부터 적용)
         document.getElementById("apply-recurring-range-btn")?.addEventListener("click", () => {
           if (state.recurringTemplates.length === 0) {
             showToast("등록된 정기 항목이 없습니다.", "warn");
@@ -4893,7 +4868,6 @@
               let createdCount = 0;
               dates.forEach((dateStr, dIdx) => {
                 state.recurringTemplates.forEach((r, rIdx) => {
-                  // doesRecurringMatchDate 내부에서 r.startDate 이후 날짜인지 자동 검증
                   if (!doesRecurringMatchDate(r, dateStr)) return;
                   const entryDt = `${dateStr}T09:00`;
                   const alreadyExists = state.transactions.some(
@@ -4939,12 +4913,12 @@
               saveState();
               if (keepForever) {
                 showToast(
-                  `${startStr} ~ ${endStr} 기간(각 시작일 이후) ${createdCount}건 반영 및 앞으로도 계속 자동 추가됩니다.`,
+                  `${startStr} ~ ${endStr} 기간(각 시작일 이후) ${createdCount}건 반영 및 향후 자동 적용 설정이 완료되었습니다.`,
                   "success"
                 );
               } else {
                 showToast(
-                  `지정한 기간(${startStr} ~ ${endStr}) 내 각 시작일 이후 ${createdCount}건이 적용되었습니다.`,
+                  `${startStr} ~ ${endStr} 기간(각 시작일 이후) ${createdCount}건의 정기 내역이 반영되었습니다.`,
                   "success"
                 );
               }
@@ -4954,31 +4928,23 @@
           });
         });
 
-        // 새 정기 항목 등록 버튼
         document.getElementById("add-rec-btn")?.addEventListener("click", () => {
           const type = document.getElementById("rec-type").value;
           const title = document.getElementById("rec-title").value.trim();
           const amount = Number(document.getElementById("rec-amount").value);
           const ledgerId = document.getElementById("rec-ledger").value;
-          const startDate = document.getElementById("rec-start-date")?.value || today;
-          const frequency = recFreqEl?.value || "monthly";
-          const targetVal = recRepeatTargetEl?.value;
+          const startDate = document.getElementById("rec-start-date").value || getTodayDateStr();
+          const frequency = document.getElementById("rec-freq").value;
+          const targetVal = document.getElementById("rec-repeat-target").value;
 
           if (!title || !amount || amount <= 0) {
-            showToast("항목명과 금액을 입력해 주세요.", "warn");
+            showToast("정기 항목명과 금액을 입력해 주세요.", "warn");
             return;
           }
 
-          let dayOfMonth = Number(startDate.slice(8, 10)) || 1;
-          let weekday = new Date(startDate + "T12:00:00").getDay();
-          const monthDay = startDate.slice(5, 10) || "01-01";
-
-          if (frequency === "monthly") {
-            dayOfMonth = Math.min(31, Math.max(1, Number(targetVal) || 1));
-          } else if (frequency === "weekly") {
-            weekday = Number(targetVal);
-            if (Number.isNaN(weekday)) weekday = 1;
-          }
+          const domVal = frequency === "monthly" ? Number(targetVal) || 1 : new Date(startDate + "T12:00:00").getDate() || 1;
+          const wdVal = frequency === "weekly" ? Number(targetVal) : (new Date(startDate + "T12:00:00").getDay() ?? 1);
+          const mdVal = startDate.slice(5, 10) || "01-01";
 
           state.recurringTemplates.push({
             id: "rec-" + Date.now(),
@@ -4992,11 +4958,11 @@
             paymentName: "자동이체",
             frequency,
             startDate,
-            dayOfMonth,
-            daysOfMonth: [dayOfMonth],
-            weekday,
-            weekdays: [weekday],
-            monthDay,
+            dayOfMonth: domVal,
+            daysOfMonth: [domVal],
+            weekday: wdVal,
+            weekdays: [wdVal],
+            monthDay: mdVal,
             continueForever: false,
             createdIn: "pro"
           });
@@ -5008,13 +4974,13 @@
 
         modalRoot.querySelectorAll(".del-rec-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
-            state.recurringTemplates = state.recurringTemplates.filter((r) => r.id !== btn.dataset.delRec);
+            const id = btn.dataset.delRec;
+            state.recurringTemplates = state.recurringTemplates.filter((r) => r.id !== id);
             saveState();
             openSettingsModal(8);
           });
         });
 
-        // 등록된 정기 지출·수입 수정 UI
         const editRecSelect = document.getElementById("edit-rec-select");
         const editRecType = document.getElementById("edit-rec-type");
         const editRecTitle = document.getElementById("edit-rec-title");
@@ -5025,7 +4991,7 @@
         const editRecRepeatTarget = document.getElementById("edit-rec-repeat-target");
         const editRecRepeatLabel = document.getElementById("edit-rec-repeat-target-label");
 
-        function syncEditRecRepeatUI(freq, targetVal) {
+        function syncEditRecTargetOptions(freq, recObj) {
           if (!editRecRepeatTarget || !editRecRepeatLabel) return;
           if (freq === "daily") {
             editRecRepeatLabel.textContent = "반복 일자 수정 (매일 선택 시 비활성화)";
@@ -5034,7 +5000,10 @@
           } else if (freq === "weekly") {
             editRecRepeatLabel.textContent = "반복 요일 수정 (월~일)";
             editRecRepeatTarget.disabled = false;
-            editRecRepeatTarget.innerHTML = renderRecRepeatTargetSelectOptions("weekly", targetVal ?? 1);
+            const currentWd = Array.isArray(recObj?.weekdays) && recObj.weekdays.length > 0
+              ? recObj.weekdays[0]
+              : (recObj?.weekday ?? 1);
+            editRecRepeatTarget.innerHTML = renderRecRepeatTargetSelectOptions("weekly", currentWd);
           } else if (freq === "yearly") {
             editRecRepeatLabel.textContent = "반복 기준 (시작 날짜 월/일)";
             editRecRepeatTarget.innerHTML = renderRecRepeatTargetSelectOptions("yearly");
@@ -5042,7 +5011,10 @@
           } else {
             editRecRepeatLabel.textContent = "반복 일자 수정 (1일~31일)";
             editRecRepeatTarget.disabled = false;
-            editRecRepeatTarget.innerHTML = renderRecRepeatTargetSelectOptions("monthly", targetVal ?? 1);
+            const currentDom = Array.isArray(recObj?.daysOfMonth) && recObj.daysOfMonth.length > 0
+              ? recObj.daysOfMonth[0]
+              : (recObj?.dayOfMonth ?? 1);
+            editRecRepeatTarget.innerHTML = renderRecRepeatTargetSelectOptions("monthly", currentDom);
           }
         }
 
@@ -5054,71 +5026,59 @@
             if (editRecAmount) editRecAmount.value = "";
             return;
           }
-          const freq = target.frequency || "monthly";
           if (editRecType) editRecType.value = target.type || "expense";
           if (editRecTitle) editRecTitle.value = target.title || "";
           if (editRecAmount) editRecAmount.value = target.amount || "";
-          if (editRecLedger && target.ledgerId) editRecLedger.value = target.ledgerId;
-          if (editRecStartDate) editRecStartDate.value = target.startDate || today;
+          if (editRecLedger) editRecLedger.value = target.ledgerId || state.ledgers[0]?.id || "ledger-1";
+          if (editRecStartDate) editRecStartDate.value = target.startDate || getTodayDateStr();
+          const freq = target.frequency || "monthly";
           if (editRecFreq) editRecFreq.value = freq;
-          const targetVal = freq === "weekly" ? target.weekday : target.dayOfMonth;
-          syncEditRecRepeatUI(freq, targetVal);
+          syncEditRecTargetOptions(freq, target);
         }
 
         editRecSelect?.addEventListener("change", syncEditRecInputs);
         editRecFreq?.addEventListener("change", () => {
-          syncEditRecRepeatUI(editRecFreq.value, 1);
+          const target = state.recurringTemplates.find((r) => r.id === editRecSelect?.value);
+          syncEditRecTargetOptions(editRecFreq.value, target);
         });
         syncEditRecInputs();
 
         document.getElementById("save-edit-rec-btn")?.addEventListener("click", () => {
-          const id = editRecSelect?.value;
-          const nextType = editRecType?.value || "expense";
+          const targetId = editRecSelect?.value;
+          const target = state.recurringTemplates.find((r) => r.id === targetId);
+          if (!target) {
+            showToast("수정할 정기 항목을 선택해 주세요.", "warn");
+            return;
+          }
+          const nextType = editRecType?.value || target.type;
           const nextTitle = editRecTitle?.value.trim() || "";
           const nextAmount = Number(editRecAmount?.value);
-          const nextLedgerId = editRecLedger?.value;
-          const nextStartDate = editRecStartDate?.value || today;
-          const nextFreq = editRecFreq?.value || "monthly";
-          const nextTargetVal = editRecRepeatTarget?.value;
+          const nextLedger = editRecLedger?.value || target.ledgerId;
+          const nextStartDate = editRecStartDate?.value || target.startDate || getTodayDateStr();
+          const nextFreq = editRecFreq?.value || target.frequency || "monthly";
+          const targetVal = editRecRepeatTarget?.value;
 
-          if (!id) {
-            showToast("수정할 정기 항목이 없습니다.", "warn");
-            return;
-          }
           if (!nextTitle || !nextAmount || nextAmount <= 0) {
-            showToast("항목명과 올바른 금액을 입력해 주세요.", "warn");
+            showToast("항목명과 금액을 정확히 입력해 주세요.", "warn");
             return;
           }
 
-          let nextDom = Number(nextStartDate.slice(8, 10)) || 1;
-          let nextWeekday = new Date(nextStartDate + "T12:00:00").getDay();
-          const nextMonthDay = nextStartDate.slice(5, 10) || "01-01";
+          const domVal = nextFreq === "monthly" ? Number(targetVal) || 1 : (new Date(nextStartDate + "T12:00:00").getDate() || 1);
+          const wdVal = nextFreq === "weekly" ? Number(targetVal) : (new Date(nextStartDate + "T12:00:00").getDay() ?? 1);
+          const mdVal = nextStartDate.slice(5, 10) || "01-01";
 
-          if (nextFreq === "monthly") {
-            nextDom = Math.min(31, Math.max(1, Number(nextTargetVal) || 1));
-          } else if (nextFreq === "weekly") {
-            nextWeekday = Number(nextTargetVal);
-            if (Number.isNaN(nextWeekday)) nextWeekday = 1;
-          }
+          target.type = nextType;
+          target.title = nextTitle;
+          target.amount = nextAmount;
+          target.ledgerId = nextLedger;
+          target.startDate = nextStartDate;
+          target.frequency = nextFreq;
+          target.dayOfMonth = domVal;
+          target.daysOfMonth = [domVal];
+          target.weekday = wdVal;
+          target.weekdays = [wdVal];
+          target.monthDay = mdVal;
 
-          state.recurringTemplates = state.recurringTemplates.map((r) =>
-            r.id === id
-              ? {
-                  ...r,
-                  type: nextType,
-                  title: nextTitle,
-                  amount: nextAmount,
-                  ledgerId: nextLedgerId || r.ledgerId,
-                  startDate: nextStartDate,
-                  frequency: nextFreq,
-                  dayOfMonth: nextDom,
-                  daysOfMonth: [nextDom],
-                  weekday: nextWeekday,
-                  weekdays: [nextWeekday],
-                  monthDay: nextMonthDay
-                }
-              : r
-          );
           uiState.settingsRecTabType = nextType;
           saveState();
           showToast("정기 항목이 수정되었습니다.", "success");
@@ -5130,13 +5090,14 @@
         modalRoot.querySelectorAll(".sbud-tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             uiState.settingsBudgetTabPeriod = btn.dataset.sbudTab;
+            uiState.budgetTabPeriod = btn.dataset.sbudTab;
             openSettingsModal(9);
           });
         });
 
         document.getElementById("add-bud-btn")?.addEventListener("click", () => {
           const name = document.getElementById("bud-name").value.trim();
-          const period = activeBudPeriod;
+          const period = uiState.settingsBudgetTabPeriod;
           const limitAmount = Number(document.getElementById("bud-limit").value);
           const beforeThreshold = Number(document.getElementById("bud-before-amt").value) || 0;
           const alertOver = document.getElementById("bud-alert-over").checked;
@@ -5157,14 +5118,15 @@
             beforeThreshold
           });
           saveState();
-          showToast(`[${name}] 예산이 추가되었습니다.`, "success");
+          showToast("항목별 예산이 등록되었습니다.", "success");
           renderApp();
           openSettingsModal(9);
         });
 
         modalRoot.querySelectorAll(".del-bud-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
-            state.budgets = state.budgets.filter((b) => b.id !== btn.dataset.delBud);
+            const id = btn.dataset.delBud;
+            state.budgets = state.budgets.filter((b) => b.id !== id);
             saveState();
             renderApp();
             openSettingsModal(9);
@@ -5172,25 +5134,24 @@
         });
 
         const editBudSelect = document.getElementById("edit-bud-select");
-        const editBudNameInput = document.getElementById("edit-bud-name");
-        const editBudLimitInput = document.getElementById("edit-bud-limit");
-        const editBudBeforeInput = document.getElementById("edit-bud-before-amt");
+        const editBudName = document.getElementById("edit-bud-name");
+        const editBudLimit = document.getElementById("edit-bud-limit");
+        const editBudBeforeAmt = document.getElementById("edit-bud-before-amt");
         const editBudAlertOver = document.getElementById("edit-bud-alert-over");
         const editBudAlertBefore = document.getElementById("edit-bud-alert-before");
 
         function syncEditBudInputs() {
           if (!editBudSelect) return;
-          const target = state.budgets.find((b) => b.id === editBudSelect.value) || filteredSettingsBudgets[0];
+          const target = state.budgets.find((b) => b.id === editBudSelect.value);
           if (!target) {
-            if (editBudNameInput) editBudNameInput.value = "";
-            if (editBudLimitInput) editBudLimitInput.value = "";
-            if (editBudBeforeInput) editBudBeforeInput.value = "";
+            if (editBudName) editBudName.value = "";
+            if (editBudLimit) editBudLimit.value = "";
+            if (editBudBeforeAmt) editBudBeforeAmt.value = "";
             return;
           }
-          editBudSelect.value = target.id;
-          if (editBudNameInput) editBudNameInput.value = target.name || "";
-          if (editBudLimitInput) editBudLimitInput.value = target.limitAmount || "";
-          if (editBudBeforeInput) editBudBeforeInput.value = target.beforeThreshold ?? 0;
+          if (editBudName) editBudName.value = target.name || "";
+          if (editBudLimit) editBudLimit.value = target.limitAmount || "";
+          if (editBudBeforeAmt) editBudBeforeAmt.value = target.beforeThreshold ?? 0;
           if (editBudAlertOver) editBudAlertOver.checked = Boolean(target.alertOver);
           if (editBudAlertBefore) editBudAlertBefore.checked = Boolean(target.alertBefore);
         }
@@ -5199,34 +5160,27 @@
 
         document.getElementById("save-edit-bud-btn")?.addEventListener("click", () => {
           const targetId = editBudSelect?.value;
-          const nextName = editBudNameInput?.value.trim() || "";
-          const nextLimit = Number(editBudLimitInput?.value);
-          const nextBefore = Number(editBudBeforeInput?.value) || 0;
-          const nextAlertOver = Boolean(editBudAlertOver?.checked);
-          const nextAlertBefore = Boolean(editBudAlertBefore?.checked);
-          if (!targetId) {
-            showToast("수정할 예산 항목을 선택해 주세요.", "warn");
+          const target = state.budgets.find((b) => b.id === targetId);
+          if (!target) {
+            showToast("수정할 예산을 선택해 주세요.", "warn");
             return;
           }
+          const nextName = editBudName?.value.trim() || "";
+          const nextLimit = Number(editBudLimit?.value);
+          const nextBefore = Number(editBudBeforeAmt?.value) || 0;
           if (!nextName || !nextLimit || nextLimit <= 0) {
-            showToast("예산 항목명과 올바른 한도 금액을 입력해 주세요.", "warn");
+            showToast("예산 항목명과 한도 금액을 정확히 입력해 주세요.", "warn");
             return;
           }
-          state.budgets = state.budgets.map((b) =>
-            b.id === targetId
-              ? {
-                  ...b,
-                  name: nextName,
-                  targetCategory: nextName,
-                  limitAmount: nextLimit,
-                  beforeThreshold: nextBefore,
-                  alertOver: nextAlertOver,
-                  alertBefore: nextAlertBefore
-                }
-              : b
-          );
+          target.name = nextName;
+          target.targetCategory = nextName;
+          target.limitAmount = nextLimit;
+          target.beforeThreshold = nextBefore;
+          target.alertOver = Boolean(editBudAlertOver?.checked);
+          target.alertBefore = Boolean(editBudAlertBefore?.checked);
+
           saveState();
-          showToast(`[${nextName}] 예산이 수정되었습니다.`, "success");
+          showToast("항목별 예산이 수정되었습니다.", "success");
           renderApp();
           openSettingsModal(9);
         });
@@ -5235,24 +5189,17 @@
       if (sectionNum === 10) {
         const jsonBox = document.getElementById("migration-json-box");
 
-        document.getElementById("btn-backup-copy")?.addEventListener("click", async () => {
+        document.getElementById("btn-backup-copy")?.addEventListener("click", () => {
           const payload = JSON.stringify(state, null, 2);
           if (jsonBox) jsonBox.value = payload;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            try {
-              await navigator.clipboard.writeText(payload);
-              showToast("전체 데이터가 클립보드에 복사되었습니다! (업데이트 준비 완료)", "success");
-              return;
-            } catch {}
-          }
           copyTextFallback(payload);
-          showToast("전체 데이터가 복사되었습니다! (업데이트 준비 완료)", "success");
+          showToast("전체 데이터가 JSON으로 클립보드에 복사되었습니다!", "success");
         });
 
         document.getElementById("btn-backup-file")?.addEventListener("click", () => {
           const payload = JSON.stringify(state, null, 2);
           if (jsonBox) jsonBox.value = payload;
-          const blob = new Blob([payload], { type: "application/json;charset=utf-8;" });
+          const blob = new Blob([payload], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
@@ -5262,88 +5209,77 @@
           showToast("JSON 백업 파일이 다운로드되었습니다.", "success");
         });
 
-        function applyRestoredJsonString(rawText) {
+        document.getElementById("btn-restore-text")?.addEventListener("click", () => {
+          const raw = (jsonBox?.value || "").trim();
+          if (!raw) {
+            showToast("복원할 JSON 데이터를 입력하거나 붙여넣어 주세요.", "warn");
+            return;
+          }
           try {
-            const parsed = JSON.parse(rawText);
+            const parsed = JSON.parse(raw);
             if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.transactions)) {
-              showToast("올바른 Amobu 백업 JSON 형식이 아닙니다.", "danger");
-              return;
+              throw new Error("유효하지 않은 Amobu 백업 구조");
             }
             const def = createDefaultState();
             state = {
               ...def,
               ...parsed,
+              version: SCHEMA_VERSION,
               settings: { ...def.settings, ...(parsed.settings || {}) },
               paymentMethods: { ...def.paymentMethods, ...(parsed.paymentMethods || {}) }
             };
             saveState();
-            showToast("데이터가 성공적으로 복원되었습니다!", "success");
+            showToast("백업 데이터가 성공적으로 복원되었습니다!", "success");
             renderApp();
             openSettingsModal(10);
           } catch {
-            showToast("JSON 파싱에 실패했습니다. 텍스트를 확인해 주세요.", "danger");
+            showToast("JSON 형식이 올바르지 않습니다. 데이터를 확인해 주세요.", "danger");
           }
-        }
-
-        document.getElementById("btn-restore-text")?.addEventListener("click", () => {
-          const txt = (jsonBox?.value || "").trim();
-          if (!txt) {
-            showToast("복원할 JSON 데이터를 입력하거나 붙여넣어 주세요.", "warn");
-            return;
-          }
-          applyRestoredJsonString(txt);
         });
 
         document.getElementById("input-restore-file")?.addEventListener("change", (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
           const reader = new FileReader();
-          reader.onload = (ev) => applyRestoredJsonString(String(ev.target.result || ""));
-          reader.readAsText(file, "utf-8");
+          reader.onload = (ev) => {
+            if (jsonBox) jsonBox.value = String(ev.target.result || "");
+            document.getElementById("btn-restore-text")?.click();
+          };
+          reader.readAsText(file);
         });
       }
 
       if (sectionNum === 11) {
         const expLedgerSel = document.getElementById("export-ledger-select");
-        const expStartInp = document.getElementById("export-start-date");
-        const expEndInp = document.getElementById("export-end-date");
+        const expStartEl = document.getElementById("export-start-date");
+        const expEndEl = document.getElementById("export-end-date");
 
-        expLedgerSel?.addEventListener("change", (e) => {
-          uiState.exportLedgerId = e.target.value;
+        expLedgerSel?.addEventListener("change", () => {
+          uiState.exportLedgerId = expLedgerSel.value;
         });
-        expStartInp?.addEventListener("change", (e) => {
-          uiState.exportStartDate = e.target.value;
+        expStartEl?.addEventListener("change", () => {
+          uiState.exportStartDate = expStartEl.value;
         });
-        expEndInp?.addEventListener("change", (e) => {
-          uiState.exportEndDate = e.target.value;
+        expEndEl?.addEventListener("change", () => {
+          uiState.exportEndDate = expEndEl.value;
         });
 
-        function getExportFilteredTransactions() {
-          const ledgerId = expLedgerSel?.value || uiState.exportLedgerId || "all";
-          const startStr = expStartInp?.value || uiState.exportStartDate;
-          const endStr = expEndInp?.value || uiState.exportEndDate;
-          return getFilteredTransactions(ledgerId)
-            .filter((t) => {
-              const d = (t.datetime || "").slice(0, 10);
-              if (!d) return false;
-              if (startStr && d < startStr) return false;
-              if (endStr && d > endStr) return false;
-              return true;
-            })
-            .sort((a, b) => (b.datetime || "").localeCompare(a.datetime || ""));
+        function getExportRangeTransactions() {
+          const lId = expLedgerSel?.value || uiState.exportLedgerId || "all";
+          const sDate = expStartEl?.value || uiState.exportStartDate;
+          const eDate = expEndEl?.value || uiState.exportEndDate;
+          return getFilteredTransactions(lId).filter((t) => {
+            const d = (t.datetime || "").slice(0, 10);
+            if (sDate && d < sDate) return false;
+            if (eDate && d > eDate) return false;
+            return true;
+          });
         }
 
         document.getElementById("btn-export-excel")?.addEventListener("click", () => {
-          const list = getExportFilteredTransactions();
-          if (list.length === 0) {
-            showToast("선택한 조건에 해당하는 내역이 없습니다.", "warn");
-            return;
-          }
-          const ledgerLabel = getLedgerName(expLedgerSel?.value || "all");
-          const startStr = expStartInp?.value || "";
-          const endStr = expEndInp?.value || "";
+          const rowsData = getExportRangeTransactions();
           const headers = ["날짜시간", "가계부", "구분", "정기여부", "카테고리", "하위카테고리", "내용", "금액", "결제/입금수단", "위치", "기록모드"];
-          const rows = list.map((t) => [
+          const rows = rowsData.map((t) => [
             (t.datetime || "").replace("T", " "),
             getLedgerName(t.ledgerId),
             t.type === "income" ? "수입" : "지출",
@@ -5356,30 +5292,27 @@
             `"${String(t.location || "").replace(/"/g, '""')}"`,
             t.createdIn === "simple" ? "심플모드" : "Pro모드"
           ]);
-          const csvContent = "﻿" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+          const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
           const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = `Amobu-${ledgerLabel}-${startStr || "전체"}~${endStr || "전체"}.csv`;
+          a.download = `Amobu-내역-${getTodayDateStr()}.csv`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast(`엑셀(CSV) 파일 ${list.length}건이 추출되었습니다.`, "success");
+          showToast("엑셀(CSV) 파일이 추출되었습니다.", "success");
         });
 
         document.getElementById("btn-export-pdf")?.addEventListener("click", () => {
-          const list = getExportFilteredTransactions();
-          const ledgerLabel = getLedgerName(expLedgerSel?.value || "all");
-          const startStr = expStartInp?.value || "전체";
-          const endStr = expEndInp?.value || "전체";
-          const incSum = list.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
-          const expSum = list.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+          const rowsData = getExportRangeTransactions();
+          const incSum = rowsData.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+          const expSum = rowsData.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
           const printArea = document.getElementById("print-export-area");
           printArea.innerHTML = `
             <div style="font-family: sans-serif;">
               <h2 style="margin: 0 0 4px 0;">아끼고 모아서 부자되는 가계부 Amobu</h2>
               <p style="margin: 0 0 12px 0; font-size: 13px; color: #555;">
-                ${escapeHtml(ledgerLabel)} · 기간: ${escapeHtml(startStr)} ~ ${escapeHtml(endStr)} (${list.length}건)
+                가계부: ${escapeHtml(getLedgerName(expLedgerSel?.value || "all"))} · 기간: ${escapeHtml(expStartEl?.value || "")} ~ ${escapeHtml(expEndEl?.value || "")}
               </p>
               <div style="margin-bottom: 16px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px;">
                 총 수입: <strong style="color:#3D7A63;">+${formatKRW(incSum)}</strong> &nbsp;|&nbsp;
@@ -5390,19 +5323,17 @@
                 <thead>
                   <tr style="background: #f3efe8; border-bottom: 2px solid #242731;">
                     <th style="padding: 6px; text-align: left;">일시</th>
-                    <th style="padding: 6px; text-align: left;">가계부</th>
                     <th style="padding: 6px; text-align: left;">분류</th>
                     <th style="padding: 6px; text-align: left;">내용</th>
                     <th style="padding: 6px; text-align: right;">금액</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${list
+                  ${rowsData
                     .map(
                       (t) => `
                       <tr style="border-bottom: 1px solid #ddd;">
                         <td style="padding: 6px;">${escapeHtml((t.datetime || "").slice(0, 10))}</td>
-                        <td style="padding: 6px;">${escapeHtml(getLedgerName(t.ledgerId))}</td>
                         <td style="padding: 6px;">${escapeHtml(t.mainCategory || "미분류")}</td>
                         <td style="padding: 6px;">${escapeHtml(t.title)}</td>
                         <td style="padding: 6px; text-align: right; font-weight: bold; color: ${t.type === "income" ? "#3D7A63" : "#C45C48"};">
@@ -5421,21 +5352,13 @@
           setTimeout(() => printArea.classList.add("hidden"), 500);
         });
 
-        document.getElementById("btn-export-img")?.addEventListener("click", () => {
-          const list = getExportFilteredTransactions();
-          if (list.length === 0) {
-            showToast("선택한 조건에 해당하는 내역이 없습니다.", "warn");
-            return;
-          }
-          const ledgerLabel = getLedgerName(expLedgerSel?.value || "all");
-          const startStr = expStartInp?.value || "전체";
-          const endStr = expEndInp?.value || "전체";
-          const incSum = list.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
-          const expSum = list.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
-          const rowsToDraw = list.slice(0, 20);
+        document.getElementById("btn-export-img")?.addEventListener("click", async () => {
+          const rowsData = getExportRangeTransactions();
+          const incSum = rowsData.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+          const expSum = rowsData.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
           const canvas = document.getElementById("export-canvas");
           const w = 720;
-          const h = 290 + rowsToDraw.length * 40;
+          const h = 280 + Math.min(rowsData.length, 18) * 38;
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext("2d");
@@ -5448,48 +5371,61 @@
           ctx.stroke();
 
           ctx.fillStyle = "#242731";
-          ctx.font = "bold 21px sans-serif";
-          ctx.fillText(`Amobu 리포트 · ${ledgerLabel} (${list.length}건)`, 46, 64);
+          ctx.font = "bold 22px sans-serif";
+          ctx.fillText("아끼고 모아서 부자되는 가계부 Amobu", 46, 66);
 
           ctx.fillStyle = "#8E897F";
           ctx.font = "13px sans-serif";
-          ctx.fillText(`기간: ${startStr} ~ ${endStr}`, 46, 88);
+          ctx.fillText(
+            `${getLedgerName(expLedgerSel?.value || "all")} (${expStartEl?.value || ""} ~ ${expEndEl?.value || ""})`,
+            46,
+            92
+          );
 
           ctx.fillStyle = "#3D7A63";
           ctx.font = "bold 15px sans-serif";
-          ctx.fillText(`수입 +${formatKRW(incSum)}`, 46, 118);
+          ctx.fillText(`수입 +${formatKRW(incSum)}`, 46, 126);
           ctx.fillStyle = "#C45C48";
-          ctx.fillText(`지출 -${formatKRW(expSum)}`, 245, 118);
+          ctx.fillText(`지출 -${formatKRW(expSum)}`, 245, 126);
           ctx.fillStyle = "#242731";
-          ctx.fillText(`잔액 ${formatKRW(incSum - expSum)}`, 450, 118);
+          ctx.fillText(`잔액 ${formatKRW(incSum - expSum)}`, 450, 126);
 
-          let y = 160;
-          rowsToDraw.forEach((t) => {
+          let y = 168;
+          rowsData.slice(0, 18).forEach((t) => {
             ctx.fillStyle = "#8E897F";
-            ctx.font = "13px sans-serif";
+            ctx.font = "12px sans-serif";
             ctx.fillText((t.datetime || "").slice(0, 10), 46, y);
 
             ctx.fillStyle = "#242731";
-            ctx.font = "bold 14px sans-serif";
-            ctx.fillText(`[${t.mainCategory || "미분류"}] ${t.title}`, 140, y);
+            ctx.font = "bold 13px sans-serif";
+            ctx.fillText(`[${t.mainCategory || "미분류"}] ${t.title}`, 136, y);
 
             ctx.fillStyle = t.type === "income" ? "#3D7A63" : "#C45C48";
             ctx.textAlign = "right";
             ctx.fillText(`${t.type === "income" ? "+" : "-"}${formatKRW(t.amount)}`, w - 46, y);
             ctx.textAlign = "left";
-            y += 38;
+            y += 36;
           });
 
-          const url = canvas.toDataURL("image/png");
+          const dataUrl = canvas.toDataURL("image/png");
+          if (navigator.share && navigator.canShare) {
+            try {
+              const blob = await (await fetch(dataUrl)).blob();
+              const file = new File([blob], `Amobu-리포트-${getTodayDateStr()}.png`, { type: "image/png" });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ title: "Amobu 가계부 리포트", files: [file] });
+                return;
+              }
+            } catch {}
+          }
           const a = document.createElement("a");
-          a.href = url;
-          a.download = `Amobu-${ledgerLabel}-${startStr}~${endStr}.png`;
+          a.href = dataUrl;
+          a.download = `Amobu-리포트-${getTodayDateStr()}.png`;
           a.click();
           showToast("리포트 이미지가 저장되었습니다.", "success");
         });
 
         document.getElementById("settings-share-app-btn")?.addEventListener("click", shareApp);
-
         document.getElementById("setting-hide-share-toggle")?.addEventListener("click", () => {
           state.settings.hideMainShareBtn = !state.settings.hideMainShareBtn;
           saveState();
@@ -5500,9 +5436,16 @@
     }
 
     /* ==========================================================================
-       14. 앱 초기화
+       14. 전역 이벤트 바인딩 & 초기 실행
        ========================================================================== */
     document.getElementById("header-share-btn")?.addEventListener("click", shareApp);
+    document.getElementById("modal-root")?.addEventListener("click", (e) => {
+      if (e.target.id === "modal-root") {
+        e.target.classList.add("hidden");
+        e.target.classList.remove("flex");
+      }
+    });
+
     syncOngoingRecurringTransactions();
     renderApp();
   </script>
