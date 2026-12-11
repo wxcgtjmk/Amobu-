@@ -197,6 +197,14 @@
       border-radius: 6px;
       background-color: var(--bg-elevated);
       position: absolute;
+      top: 2.5px;
+      left: 3px;
+      transition: transform 0.2s ease;
+      box-shadow: var(--sqm-shadow-sm);
+    }
+    .toggle-track.active .toggle-thumb {
+      transform: translateX(20px);
+    }
     /* 하단 내비게이션 아이폰 홈 인디케이터 겹침 방지 */
     .amobu-bottom-nav {
       bottom: env(safe-area-inset-bottom, 0px);
