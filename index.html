@@ -197,14 +197,14 @@
       border-radius: 6px;
       background-color: var(--bg-elevated);
       position: absolute;
-      top: 2.5px;
-      left: 3px;
-      transition: transform 0.2s ease;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    /* 하단 내비게이션 아이폰 홈 인디케이터 겹침 방지 */
+    .amobu-bottom-nav {
+      bottom: env(safe-area-inset-bottom, 0px);
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 14px));
     }
-    .toggle-track.active .toggle-thumb {
-      transform: translateX(19px);
-      background-color: var(--accent-primary-fg);
+
+    .amobu-main-wrap {
+      padding-bottom: calc(116px + env(safe-area-inset-bottom, 24px));
     }
 
     /* 인쇄 / PDF 전용 스타일 */
@@ -233,7 +233,7 @@
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
   <!-- 메인 앱 래퍼 -->
-  <div class="max-w-xl mx-auto min-h-screen flex flex-col pb-24">
+  <div class="amobu-main-wrap max-w-xl mx-auto min-h-screen flex flex-col">
     <!-- 헤더 & 좌측 상단 다중 가계부 전환 탭 -->
     <header class="sticky top-0 z-30 px-4 pt-3 pb-2.5 backdrop-blur-md border-b" style="background-color: color-mix(in srgb, var(--bg-canvas) 88%, transparent); border-color: var(--border-crisp);">
       <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -264,7 +264,7 @@
   </div>
 
   <!-- 하단 내비게이션 바 -->
-  <nav class="fixed bottom-0 left-0 right-0 z-30 border-t px-2 py-2 backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent); border-color: var(--border-crisp);">
+  <nav class="amobu-bottom-nav fixed left-0 right-0 z-30 border-t px-2 pt-2 backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent); border-color: var(--border-crisp);">
     <div id="bottom-nav" class="max-w-xl mx-auto grid grid-cols-4 gap-1.5"></div>
   </nav>
 
@@ -2974,7 +2974,7 @@
                 <input id="edit-ledger-sub" type="text" placeholder="수정할 부제목" class="sqm-input text-xs" />
               </div>
               <button type="button" id="save-edit-ledger-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
-                저장
+                가계부 수정 저장
               </button>
             </div>
           </section>
@@ -3036,7 +3036,7 @@
               </div>
               <input id="edit-pay-name" type="text" placeholder="수정할 수단 이름 입력" class="sqm-input text-xs" />
               <button type="button" id="save-edit-pay-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
-                저장
+                지출 수단 수정 저장
               </button>
             </div>
           </section>
@@ -3087,7 +3087,7 @@
                 <input id="edit-exp-sub-input" type="text" placeholder="수정할 하위 카테고리" class="sqm-input text-xs" />
               </div>
               <button type="button" id="save-edit-exp-cat-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
-                저장
+                지출 카테고리 수정 저장
               </button>
             </div>
           </section>
@@ -3137,7 +3137,7 @@
                 <input id="edit-inc-sub-input" type="text" placeholder="수정할 하위 카테고리" class="sqm-input text-xs" />
               </div>
               <button type="button" id="save-edit-inc-cat-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
-                저장
+                수입 카테고리 수정 저장
               </button>
             </div>
 
@@ -3241,7 +3241,7 @@
                 </select>
               </div>
               <button type="button" id="save-edit-rec-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
-                저장
+                정기 항목 수정 저장
               </button>
             </div>
           </section>
@@ -3283,7 +3283,7 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <input id="bud-limit" type="number" inputmode="numeric" placeholder="예산 한도 금액 (원)" class="sqm-input text-xs" />
-              <input id="bud-before-amt" type="number" inputmode="numeric" value="10000" placeholder="설정한 금액만큼 예산이 남으면 알림 (원)" class="sqm-input text-xs" />
+              <input id="bud-before-amt" type="number" inputmode="numeric" value="10000" placeholder="설정한 금액만큼 예산이 남았을 때 알림 (원)" class="sqm-input text-xs" />
             </div>
             <div class="flex items-center justify-between text-xs px-1">
               <label class="flex items-center gap-1.5 cursor-pointer">
@@ -3350,7 +3350,7 @@
                 </label>
               </div>
               <button type="button" id="save-edit-bud-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
-                저장
+                예산 수정 저장
               </button>
             </div>
           </section>
