@@ -3871,8 +3871,8 @@
       renderApp();
     });
 
- /* ==========================================================================
-       6. 1번 가계부(ledger-1) 수정 허용 · 삭제 차단 + 원본 스타일 버튼/모달
+        /* ==========================================================================
+       6. 1번 가계부(ledger-1) 수정 허용 · 삭제 차단 + 설정 탭 가계부 추가 아래 '수정' 버튼
        ========================================================================== */
     const PROTECTED_LEDGER_ID = "ledger-1";
 
@@ -3938,11 +3938,9 @@
           return `
             <div class="sqm-elevated p-3.5 space-y-2.5" data-ledger-row="${escapeHtml(ledger.id)}">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[11px] font-semibold tracking-tight px-2 py-0.5 rounded-[6px]" style="background-color: var(--bg-subtle); color: var(--accent-wood);">
-                    ${ledger.id === PROTECTED_LEDGER_ID ? "기본 가계부 · 수정 가능" : "추가 가계부"}
-                  </span>
-                </div>
+                <span class="text-[11px] font-semibold tracking-tight px-2 py-0.5 rounded-[6px]" style="background-color: var(--bg-subtle); color: var(--accent-wood);">
+                  ${ledger.id === PROTECTED_LEDGER_ID ? "기본 가계부 · 수정 가능" : "추가 가계부"}
+                </span>
                 ${
                   deletable
                     ? `<button type="button" onclick="handleDeleteLedgerClick('${escapeHtml(ledger.id)}')" class="sqm-btn px-2.5 py-1 text-xs font-semibold" style="background-color: var(--expense-bg); color: var(--expense-color); border-color: var(--expense-color);">삭제</button>`
@@ -3992,7 +3990,7 @@
           <div class="flex items-center justify-between border-b pb-2.5" style="border-color: var(--border-crisp);">
             <div>
               <span class="text-[11px] font-semibold tracking-tight px-1.5 py-0.5 rounded-[6px]" style="background-color: var(--bg-subtle); color: var(--accent-wood);">1번 가계부 수정 가능 · 삭제 불가</span>
-              <h2 class="text-base font-bold mt-1" style="color: var(--text-primary);">가계부 관리</h2>
+              <h2 class="text-base font-bold mt-1" style="color: var(--text-primary);">가계부 수정</h2>
             </div>
             <button type="button" onclick="closeLedgerManageModal()" class="sqm-btn px-2.5 py-1 text-xs font-bold" style="background-color: var(--bg-elevated); color: var(--text-primary);">닫기</button>
           </div>
@@ -4036,51 +4034,62 @@
       modalRoot.innerHTML = "";
     }
 
-    (function mountLedgerManageButton() {
-      function ensureLedgerManageButton() {
-        const tabBar = document.getElementById("ledger-tab-bar");
-        if (!tabBar || !tabBar.parentElement) return;
+    (function injectSettingsLedgerEditButton() {
+      function findLedgerAddAnchor(mainEl) {
+        if (!mainEl) return null;
+        const candidates = Array.from(mainEl.querySelectorAll("button, div, span, label, h2, h3, h4"));
+        const match = candidates.find((el) => {
+          const txt = (el.textContent || "").replace(/\s+/g, "");
+          return txt.includes("4번가계부추가") || txt.includes("가계부추가");
+        });
+        if (!match) return null;
 
-        let btn = document.getElementById("open-ledger-manage-btn");
+        // 버튼 자체거나 카드/행 래퍼 기준으로 바로 아래에 붙일 수 있는 컨테이너 탐색
+        const container =
+          match.closest(".sqm-elevated, .sqm-card, .sqm-inset") ||
+          (match.tagName === "BUTTON" ? match.parentElement : match);
+        return container || match;
+      }
+
+      function ensureSettingsEditButton() {
+        const mainEl = document.getElementById("app-main");
+        if (!mainEl) return;
+
+        const anchor = findLedgerAddAnchor(mainEl);
+        if (!anchor || !anchor.parentElement) return;
+
+        let btn = document.getElementById("settings-ledger-edit-btn");
         if (!btn) {
           btn = document.createElement("button");
-          btn.id = "open-ledger-manage-btn";
+          btn.id = "settings-ledger-edit-btn";
           btn.type = "button";
-          btn.className = "sqm-btn px-2 py-0.5 text-[10px] font-bold flex items-center gap-1 shrink-0";
-          btn.style.backgroundColor = "var(--bg-surface)";
+          btn.className = "sqm-btn px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 w-full mt-2";
+          btn.style.backgroundColor = "var(--bg-elevated)";
           btn.style.color = "var(--text-primary)";
-          btn.innerHTML = `<span>⚙ 가계부 관리</span>`;
-          btn.addEventListener("click", () => {
-            if (typeof openLedgerManageModal === "function") {
-              openLedgerManageModal();
-            }
-          });
+          btn.innerHTML = `<span>수정</span>`;
+          btn.addEventListener("click", () => openLedgerManageModal());
         }
 
-        if (btn.parentElement !== tabBar.parentElement && (!tabBar.parentElement.classList.contains("flex") || !tabBar.parentElement.contains(btn))) {
-          const row = document.createElement("div");
-          row.className = "flex items-center gap-1.5";
-          tabBar.parentElement.insertBefore(row, tabBar);
-          row.appendChild(tabBar);
-          tabBar.classList.add("flex-1", "min-w-0");
-          row.appendChild(btn);
+        if (anchor.nextElementSibling !== btn) {
+          anchor.insertAdjacentElement("afterend", btn);
         }
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", ensureLedgerManageButton);
+        document.addEventListener("DOMContentLoaded", ensureSettingsEditButton);
       } else {
-        ensureLedgerManageButton();
+        ensureSettingsEditButton();
       }
 
-      const tabBar = document.getElementById("ledger-tab-bar");
-      if (tabBar) {
-        new MutationObserver(ensureLedgerManageButton).observe(tabBar, {
+      const mainEl = document.getElementById("app-main");
+      if (mainEl) {
+        new MutationObserver(ensureSettingsEditButton).observe(mainEl, {
           childList: true,
           subtree: true
         });
       }
     })();
+
   </script>
 </body>
 </html>
