@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <head>
-  <link rel="apple-touch-icon" href="./icon.png" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>아끼고 모아서 부자되는 가계부 Amobu</title>
@@ -209,20 +207,6 @@
       background-color: var(--accent-primary-fg);
     }
 
-     /* 아이폰 하단 내비게이션바 겹치는 공간 분리 */
-.bottom-nav {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 40;
-  padding-top: 8px;
-  padding-bottom: calc(10px + env(safe-area-inset-bottom, 16px));
-}
-
-.app-main {
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 20px));
-}
     /* 인쇄 / PDF 전용 스타일 */
     @media print {
       body * {
@@ -479,7 +463,7 @@
         activeLedgerId: "all",
         activeTab: "record",
         ledgers: [
-          { id: "ledger-1", name: 
+          { id: "ledger-1", name: "1번 가계부", subtitle: "생활비" },
           { id: "ledger-2", name: "2번 가계부", subtitle: "저축·부업" }
         ],
         settings: {
@@ -2970,6 +2954,29 @@
               <input id="new-ledger-sub" type="text" placeholder="부제목 (예: 여행 적금)" class="sqm-input text-xs" />
             </div>
             <button type="button" id="add-ledger-btn" class="sqm-btn sqm-btn-primary w-full py-2 text-xs">+ 새 가계부 추가</button>
+
+            <!-- 가계부 추가 탭 바로 아래: 가계부 수정 영역 -->
+            <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-crisp);">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold">가계부 수정</h4>
+                <span class="text-[10px]" style="color: var(--text-muted);">1번 기본 가계부도 수정 가능 · 삭제 불가</span>
+              </div>
+              <select id="edit-ledger-select" class="sqm-input text-xs">
+                ${state.ledgers
+                  .map(
+                    (l, idx) =>
+                      `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)}${idx === 0 ? " (기본 가계부)" : ""}</option>`
+                  )
+                  .join("")}
+              </select>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="edit-ledger-name" type="text" placeholder="수정할 가계부 명" class="sqm-input text-xs" />
+                <input id="edit-ledger-sub" type="text" placeholder="수정할 부제목" class="sqm-input text-xs" />
+              </div>
+              <button type="button" id="save-edit-ledger-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
+                저장
+              </button>
+            </div>
           </section>
 
           <!-- 5. 지출 수단 설정 (기타 명칭 반영) -->
@@ -3014,6 +3021,24 @@
                 )
                 .join("")}
             </div>
+
+            <!-- 지출 수단 추가 아래: 지출 수단 수정 영역 -->
+            <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-crisp);">
+              <h4 class="text-xs font-bold">지출 수단 수정</h4>
+              <div class="grid grid-cols-3 gap-2">
+                <select id="edit-pay-group" class="sqm-input text-xs">
+                  <option value="card">카드</option>
+                  <option value="bank">통장</option>
+                  <option value="cash">현금</option>
+                  <option value="other">기타</option>
+                </select>
+                <select id="edit-pay-item-select" class="sqm-input text-xs col-span-2"></select>
+              </div>
+              <input id="edit-pay-name" type="text" placeholder="수정할 수단 이름 입력" class="sqm-input text-xs" />
+              <button type="button" id="save-edit-pay-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
+                저장
+              </button>
+            </div>
           </section>
 
           <!-- 6. 카테고리 (지출) - 기존 메인 카테고리 선택 또는 없으면 직접입력 -->
@@ -3049,6 +3074,22 @@
                 )
                 .join("")}
             </div>
+
+            <!-- 지출 카테고리 추가 아래: 지출 카테고리 수정 영역 -->
+            <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-crisp);">
+              <h4 class="text-xs font-bold">지출 카테고리 수정</h4>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="edit-exp-main-select" class="sqm-input text-xs"></select>
+                <select id="edit-exp-sub-select" class="sqm-input text-xs"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="edit-exp-main-input" type="text" placeholder="수정할 메인 카테고리" class="sqm-input text-xs" />
+                <input id="edit-exp-sub-input" type="text" placeholder="수정할 하위 카테고리" class="sqm-input text-xs" />
+              </div>
+              <button type="button" id="save-edit-exp-cat-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
+                저장
+              </button>
+            </div>
           </section>
 
           <!-- 7. 카테고리 (수입) & 새 카테고리 자동저장 (Off / On / Manual) -->
@@ -3082,6 +3123,22 @@
                 `
                 )
                 .join("")}
+            </div>
+
+            <!-- 수입 카테고리 추가 아래: 수입 카테고리 수정 영역 -->
+            <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-crisp);">
+              <h4 class="text-xs font-bold">수입 카테고리 수정</h4>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="edit-inc-main-select" class="sqm-input text-xs"></select>
+                <select id="edit-inc-sub-select" class="sqm-input text-xs"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="edit-inc-main-input" type="text" placeholder="수정할 메인 카테고리" class="sqm-input text-xs" />
+                <input id="edit-inc-sub-input" type="text" placeholder="수정할 하위 카테고리" class="sqm-input text-xs" />
+              </div>
+              <button type="button" id="save-edit-inc-cat-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
+                저장
+              </button>
             </div>
 
             <!-- 새 카테고리 자동저장 3단계 선택 버튼 -->
@@ -3158,6 +3215,35 @@
                 )
                 .join("")}
             </div>
+
+            <!-- 정기 지출/수입 추가 아래: 정기 지출·수입 수정 영역 -->
+            <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-crisp);">
+              <h4 class="text-xs font-bold">정기 지출 · 수입 수정</h4>
+              <select id="edit-rec-select" class="sqm-input text-xs">
+                ${state.recurringTemplates
+                  .map(
+                    (r) =>
+                      `<option value="${escapeHtml(r.id)}">[${r.type === "income" ? "수입" : "지출"}] ${escapeHtml(r.title)} (${formatKRW(r.amount)})</option>`
+                  )
+                  .join("")}
+              </select>
+              <div class="grid grid-cols-3 gap-2">
+                <select id="edit-rec-type" class="sqm-input text-xs">
+                  <option value="expense">정기지출</option>
+                  <option value="income">정기수입</option>
+                </select>
+                <input id="edit-rec-title" type="text" placeholder="수정할 항목명" class="sqm-input text-xs col-span-2" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="edit-rec-amount" type="number" inputmode="numeric" placeholder="수정할 금액 (원)" class="sqm-input text-xs" />
+                <select id="edit-rec-ledger" class="sqm-input text-xs">
+                  ${state.ledgers.map((l) => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)}</option>`).join("")}
+                </select>
+              </div>
+              <button type="button" id="save-edit-rec-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
+                저장
+              </button>
+            </div>
           </section>
 
           <!-- 9. 항목별 예산 설정 (일단위 / 주단위 / 월단위 탭 분류) -->
@@ -3197,7 +3283,7 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <input id="bud-limit" type="number" inputmode="numeric" placeholder="예산 한도 금액 (원)" class="sqm-input text-xs" />
-              <input id="bud-before-amt" type="number" inputmode="numeric" value="10000" placeholder="설정한 금액만큼 예산이 남았을 때 알림 (원)" class="sqm-input text-xs" />
+              <input id="bud-before-amt" type="number" inputmode="numeric" value="10000" placeholder="설정한 금액만큼 예산이 남으면 알림 (원)" class="sqm-input text-xs" />
             </div>
             <div class="flex items-center justify-between text-xs px-1">
               <label class="flex items-center gap-1.5 cursor-pointer">
@@ -3233,6 +3319,39 @@
                       )
                       .join("")
               }
+            </div>
+
+            <!-- 항목별 예산 추가 아래: 항목별 예산 수정 영역 -->
+            <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-crisp);">
+              <h4 class="text-xs font-bold">항목별 예산 수정</h4>
+              <select id="edit-bud-select" class="sqm-input text-xs">
+                ${filteredSettingsBudgets
+                  .map(
+                    (b) =>
+                      `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} (${formatKRW(b.limitAmount)})</option>`
+                  )
+                  .join("")}
+              </select>
+              <div class="grid grid-cols-1 gap-2">
+                <input id="edit-bud-name" type="text" placeholder="수정할 예산 항목명" class="sqm-input text-xs" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="edit-bud-limit" type="number" inputmode="numeric" placeholder="수정할 예산 한도 (원)" class="sqm-input text-xs" />
+                <input id="edit-bud-before-amt" type="number" inputmode="numeric" placeholder="미리알림 잔액 기준 (원)" class="sqm-input text-xs" />
+              </div>
+              <div class="flex items-center justify-between text-xs px-1">
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="edit-bud-alert-over" type="checkbox" class="w-4 h-4" />
+                  <span>초과 알림 ON</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="edit-bud-alert-before" type="checkbox" class="w-4 h-4" />
+                  <span>초과 전 미리 알림 ON</span>
+                </label>
+              </div>
+              <button type="button" id="save-edit-bud-btn" class="sqm-btn w-full py-2 text-xs" style="background-color: var(--bg-elevated);">
+                저장
+              </button>
             </div>
           </section>
 
@@ -3319,45 +3438,7 @@
           </section>
         </div>
       `;
-
-      bindSettingsEvents();
-    }
-
-    function bindSettingsEvents() {
-      // 1. 심플모드 & 빠른전환 토글
-      document.getElementById("setting-simple-toggle")?.addEventListener("click", () => {
-        state.settings.simpleMode = !state.settings.simpleMode;
-        saveState();
-        showToast(state.settings.simpleMode ? "심플모드가 켜졌습니다." : "프로모드로 전환되었습니다.", "info");
-        renderApp();
-      });
-
-      document.getElementById("setting-quick-switch-toggle")?.addEventListener("click", () => {
-        state.settings.simpleQuickSwitch = !state.settings.simpleQuickSwitch;
-        saveState();
-        renderApp();
-      });
-
-      // 2. 위치정보 모드
-      document.querySelectorAll(".loc-mode-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.settings.locationMode = btn.dataset.locMode;
-          saveState();
-          showToast(`위치정보 사용 모드가 [${btn.dataset.locMode.toUpperCase()}]로 변경되었습니다.`);
-          renderApp();
-        });
-      });
-
-      // 3. 테마 변경
-      document.querySelectorAll(".theme-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.settings.theme = btn.dataset.themeId;
-          saveState();
-          renderApp();
-        });
-      });
-
-      // 4. 가계부 추가 / 삭제
+      // 4. 가계부 추가 / 수정 / 삭제
       document.getElementById("add-ledger-btn")?.addEventListener("click", () => {
         const name = document.getElementById("new-ledger-name").value.trim();
         const subtitle = document.getElementById("new-ledger-sub").value.trim();
@@ -3371,9 +3452,47 @@
         renderApp();
       });
 
+      const editLedgerSelect = document.getElementById("edit-ledger-select");
+      const editLedgerNameInput = document.getElementById("edit-ledger-name");
+      const editLedgerSubInput = document.getElementById("edit-ledger-sub");
+
+      function syncEditLedgerInputs() {
+        if (!editLedgerSelect || !editLedgerNameInput || !editLedgerSubInput) return;
+        const target = state.ledgers.find((l) => l.id === editLedgerSelect.value) || state.ledgers[0];
+        if (!target) return;
+        editLedgerSelect.value = target.id;
+        editLedgerNameInput.value = target.name || "";
+        editLedgerSubInput.value = target.subtitle || "";
+      }
+
+      editLedgerSelect?.addEventListener("change", syncEditLedgerInputs);
+      syncEditLedgerInputs();
+
+      document.getElementById("save-edit-ledger-btn")?.addEventListener("click", () => {
+        const targetId = editLedgerSelect?.value;
+        const nextName = editLedgerNameInput?.value.trim() || "";
+        const nextSub = editLedgerSubInput?.value.trim() || "";
+        if (!targetId) return;
+        if (!nextName) {
+          showToast("수정할 가계부 이름을 입력해 주세요.", "warn");
+          return;
+        }
+        state.ledgers = state.ledgers.map((l) =>
+          l.id === targetId ? { ...l, name: nextName, subtitle: nextSub } : l
+        );
+        saveState();
+        showToast(`[${nextName}] 가계부가 수정되었습니다.`, "success");
+        renderApp();
+      });
+
       document.querySelectorAll(".del-ledger-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.dataset.delLedger;
+          const idx = state.ledgers.findIndex((l) => l.id === id);
+          if (idx <= 0) {
+            showToast("기본 가계부는 삭제할 수 없습니다.", "warn");
+            return;
+          }
           state.ledgers = state.ledgers.filter((l) => l.id !== id);
           if (state.activeLedgerId === id) state.activeLedgerId = "all";
           saveState();
@@ -3405,6 +3524,50 @@
           saveState();
           renderApp();
         });
+      });
+
+      // 5-1. 지출 수단 수정
+      const editPayGroup = document.getElementById("edit-pay-group");
+      const editPayItemSelect = document.getElementById("edit-pay-item-select");
+      const editPayNameInput = document.getElementById("edit-pay-name");
+
+      function syncEditPayInputs() {
+        if (!editPayGroup || !editPayItemSelect || !editPayNameInput) return;
+        const grp = editPayGroup.value;
+        const list = state.paymentMethods[grp] || [];
+        editPayItemSelect.innerHTML =
+          list.length > 0
+            ? list.map((item, idx) => `<option value="${idx}">${escapeHtml(item)}</option>`).join("")
+            : `<option value="">등록된 수단 없음</option>`;
+        const selectedIdx = Number(editPayItemSelect.value);
+        editPayNameInput.value = list[selectedIdx] || "";
+      }
+
+      editPayGroup?.addEventListener("change", syncEditPayInputs);
+      editPayItemSelect?.addEventListener("change", () => {
+        const grp = editPayGroup.value;
+        const list = state.paymentMethods[grp] || [];
+        editPayNameInput.value = list[Number(editPayItemSelect.value)] || "";
+      });
+      syncEditPayInputs();
+
+      document.getElementById("save-edit-pay-btn")?.addEventListener("click", () => {
+        const grp = editPayGroup?.value;
+        const idx = Number(editPayItemSelect?.value);
+        const nextName = editPayNameInput?.value.trim() || "";
+        const list = state.paymentMethods[grp] || [];
+        if (Number.isNaN(idx) || !list[idx]) {
+          showToast("수정할 수단을 선택해 주세요.", "warn");
+          return;
+        }
+        if (!nextName) {
+          showToast("수정할 수단 이름을 입력해 주세요.", "warn");
+          return;
+        }
+        list[idx] = nextName;
+        saveState();
+        showToast(`[${nextName}] 수단이 수정되었습니다.`, "success");
+        renderApp();
       });
 
       // 6. 지출 카테고리 추가 (기존 메인 선택 or 직접입력)
@@ -3449,6 +3612,71 @@
         });
       });
 
+      // 6-1. 지출 카테고리 수정
+      const editExpMainSel = document.getElementById("edit-exp-main-select");
+      const editExpSubSel = document.getElementById("edit-exp-sub-select");
+      const editExpMainInp = document.getElementById("edit-exp-main-input");
+      const editExpSubInp = document.getElementById("edit-exp-sub-input");
+
+      function syncEditExpCatInputs() {
+        if (!editExpMainSel || !editExpSubSel || !editExpMainInp || !editExpSubInp) return;
+        const cats = state.expenseCategories || [];
+        editExpMainSel.innerHTML =
+          cats.length > 0
+            ? cats.map((c, i) => `<option value="${i}">${escapeHtml(c.main)}</option>`).join("")
+            : `<option value="">카테고리 없음</option>`;
+        const mainIdx = Number(editExpMainSel.value);
+        const currentMain = cats[mainIdx];
+        editExpMainInp.value = currentMain ? currentMain.main : "";
+
+        const subs = currentMain ? currentMain.subs || [] : [];
+        editExpSubSel.innerHTML =
+          `<option value="__none__">(하위 카테고리 없음)</option>` +
+          subs.map((s, si) => `<option value="${si}">${escapeHtml(s)}</option>`).join("");
+        editExpSubInp.value = subs[0] || "";
+      }
+
+      editExpMainSel?.addEventListener("change", syncEditExpCatInputs);
+      editExpSubSel?.addEventListener("change", () => {
+        const cats = state.expenseCategories || [];
+        const currentMain = cats[Number(editExpMainSel.value)];
+        const subs = currentMain ? currentMain.subs || [] : [];
+        editExpSubInp.value =
+          editExpSubSel.value === "__none__" ? "" : subs[Number(editExpSubSel.value)] || "";
+      });
+      syncEditExpCatInputs();
+
+      document.getElementById("save-edit-exp-cat-btn")?.addEventListener("click", () => {
+        const cats = state.expenseCategories || [];
+        const mainIdx = Number(editExpMainSel?.value);
+        const target = cats[mainIdx];
+        const nextMain = editExpMainInp?.value.trim() || "";
+        const nextSub = editExpSubInp?.value.trim() || "";
+        if (!target) {
+          showToast("수정할 지출 카테고리를 선택해 주세요.", "warn");
+          return;
+        }
+        if (!nextMain) {
+          showToast("메인 카테고리 이름을 입력해 주세요.", "warn");
+          return;
+        }
+        target.main = nextMain;
+        if (editExpSubSel?.value !== "__none__") {
+          const subIdx = Number(editExpSubSel.value);
+          if (!Number.isNaN(subIdx) && target.subs[subIdx] !== undefined) {
+            if (nextSub) target.subs[subIdx] = nextSub;
+            else target.subs.splice(subIdx, 1);
+          } else if (nextSub && !target.subs.includes(nextSub)) {
+            target.subs.push(nextSub);
+          }
+        } else if (nextSub && !target.subs.includes(nextSub)) {
+          target.subs.push(nextSub);
+        }
+        saveState();
+        showToast("지출 카테고리가 수정되었습니다.", "success");
+        renderApp();
+      });
+
       // 7. 수입 카테고리 추가 (기존 메인 선택 or 직접입력) & 새 카테고리 자동저장
       const incMainSel = document.getElementById("inc-cat-main-select");
       const incMainInp = document.getElementById("inc-cat-main-input");
@@ -3489,6 +3717,71 @@
           saveState();
           renderApp();
         });
+      });
+
+      // 7-1. 수입 카테고리 수정
+      const editIncMainSel = document.getElementById("edit-inc-main-select");
+      const editIncSubSel = document.getElementById("edit-inc-sub-select");
+      const editIncMainInp = document.getElementById("edit-inc-main-input");
+      const editIncSubInp = document.getElementById("edit-inc-sub-input");
+
+      function syncEditIncCatInputs() {
+        if (!editIncMainSel || !editIncSubSel || !editIncMainInp || !editIncSubInp) return;
+        const cats = state.incomeCategories || [];
+        editIncMainSel.innerHTML =
+          cats.length > 0
+            ? cats.map((c, i) => `<option value="${i}">${escapeHtml(c.main)}</option>`).join("")
+            : `<option value="">카테고리 없음</option>`;
+        const mainIdx = Number(editIncMainSel.value);
+        const currentMain = cats[mainIdx];
+        editIncMainInp.value = currentMain ? currentMain.main : "";
+
+        const subs = currentMain ? currentMain.subs || [] : [];
+        editIncSubSel.innerHTML =
+          `<option value="__none__">(하위 카테고리 없음)</option>` +
+          subs.map((s, si) => `<option value="${si}">${escapeHtml(s)}</option>`).join("");
+        editIncSubInp.value = subs[0] || "";
+      }
+
+      editIncMainSel?.addEventListener("change", syncEditIncCatInputs);
+      editIncSubSel?.addEventListener("change", () => {
+        const cats = state.incomeCategories || [];
+        const currentMain = cats[Number(editIncMainSel.value)];
+        const subs = currentMain ? currentMain.subs || [] : [];
+        editIncSubInp.value =
+          editIncSubSel.value === "__none__" ? "" : subs[Number(editIncSubSel.value)] || "";
+      });
+      syncEditIncCatInputs();
+
+      document.getElementById("save-edit-inc-cat-btn")?.addEventListener("click", () => {
+        const cats = state.incomeCategories || [];
+        const mainIdx = Number(editIncMainSel?.value);
+        const target = cats[mainIdx];
+        const nextMain = editIncMainInp?.value.trim() || "";
+        const nextSub = editIncSubInp?.value.trim() || "";
+        if (!target) {
+          showToast("수정할 수입 카테고리를 선택해 주세요.", "warn");
+          return;
+        }
+        if (!nextMain) {
+          showToast("메인 카테고리 이름을 입력해 주세요.", "warn");
+          return;
+        }
+        target.main = nextMain;
+        if (editIncSubSel?.value !== "__none__") {
+          const subIdx = Number(editIncSubSel.value);
+          if (!Number.isNaN(subIdx) && target.subs[subIdx] !== undefined) {
+            if (nextSub) target.subs[subIdx] = nextSub;
+            else target.subs.splice(subIdx, 1);
+          } else if (nextSub && !target.subs.includes(nextSub)) {
+            target.subs.push(nextSub);
+          }
+        } else if (nextSub && !target.subs.includes(nextSub)) {
+          target.subs.push(nextSub);
+        }
+        saveState();
+        showToast("수입 카테고리가 수정되었습니다.", "success");
+        renderApp();
       });
 
       document.querySelectorAll(".cat-autosave-btn").forEach((btn) => {
@@ -3535,6 +3828,53 @@
           saveState();
           renderApp();
         });
+      });
+
+      // 8-1. 정기 지출/수입 수정
+      const editRecSel = document.getElementById("edit-rec-select");
+      const editRecType = document.getElementById("edit-rec-type");
+      const editRecTitle = document.getElementById("edit-rec-title");
+      const editRecAmount = document.getElementById("edit-rec-amount");
+      const editRecLedger = document.getElementById("edit-rec-ledger");
+
+      function syncEditRecInputs() {
+        if (!editRecSel || !editRecTitle || !editRecAmount) return;
+        const target =
+          state.recurringTemplates.find((r) => r.id === editRecSel.value) ||
+          state.recurringTemplates[0];
+        if (!target) return;
+        editRecSel.value = target.id;
+        if (editRecType) editRecType.value = target.type || "expense";
+        editRecTitle.value = target.title || "";
+        editRecAmount.value = target.amount || "";
+        if (editRecLedger) editRecLedger.value = target.ledgerId || state.ledgers[0]?.id || "";
+      }
+
+      editRecSel?.addEventListener("change", syncEditRecInputs);
+      syncEditRecInputs();
+
+      document.getElementById("save-edit-rec-btn")?.addEventListener("click", () => {
+        const targetId = editRecSel?.value;
+        const nextType = editRecType?.value || "expense";
+        const nextTitle = editRecTitle?.value.trim() || "";
+        const nextAmount = Number(editRecAmount?.value);
+        const nextLedgerId = editRecLedger?.value || state.ledgers[0]?.id || "ledger-1";
+        if (!targetId) {
+          showToast("수정할 정기 항목이 없습니다.", "warn");
+          return;
+        }
+        if (!nextTitle || !nextAmount || nextAmount <= 0) {
+          showToast("수정할 항목명과 금액을 정확히 입력해 주세요.", "warn");
+          return;
+        }
+        state.recurringTemplates = state.recurringTemplates.map((r) =>
+          r.id === targetId
+            ? { ...r, type: nextType, title: nextTitle, amount: nextAmount, ledgerId: nextLedgerId }
+            : r
+        );
+        saveState();
+        showToast("정기 항목이 수정되었습니다.", "success");
+        renderApp();
       });
 
       document.getElementById("apply-recurring-now-btn")?.addEventListener("click", () => {
@@ -3607,6 +3947,64 @@
           saveState();
           renderApp();
         });
+      });
+
+      // 9-1. 항목별 예산 수정
+      const editBudSel = document.getElementById("edit-bud-select");
+      const editBudName = document.getElementById("edit-bud-name");
+      const editBudLimit = document.getElementById("edit-bud-limit");
+      const editBudBeforeAmt = document.getElementById("edit-bud-before-amt");
+      const editBudAlertOver = document.getElementById("edit-bud-alert-over");
+      const editBudAlertBefore = document.getElementById("edit-bud-alert-before");
+
+      function syncEditBudInputs() {
+        if (!editBudSel || !editBudName || !editBudLimit || !editBudBeforeAmt) return;
+        const target =
+          filteredSettingsBudgets.find((b) => b.id === editBudSel.value) ||
+          filteredSettingsBudgets[0];
+        if (!target) return;
+        editBudSel.value = target.id;
+        editBudName.value = target.name || "";
+        editBudLimit.value = target.limitAmount || "";
+        editBudBeforeAmt.value = target.beforeThreshold ?? 0;
+        if (editBudAlertOver) editBudAlertOver.checked = Boolean(target.alertOver);
+        if (editBudAlertBefore) editBudAlertBefore.checked = Boolean(target.alertBefore);
+      }
+
+      editBudSel?.addEventListener("change", syncEditBudInputs);
+      syncEditBudInputs();
+
+      document.getElementById("save-edit-bud-btn")?.addEventListener("click", () => {
+        const targetId = editBudSel?.value;
+        const nextName = editBudName?.value.trim() || "";
+        const nextLimit = Number(editBudLimit?.value);
+        const nextBefore = Number(editBudBeforeAmt?.value) || 0;
+        const nextOver = Boolean(editBudAlertOver?.checked);
+        const nextBeforeAlert = Boolean(editBudAlertBefore?.checked);
+        if (!targetId) {
+          showToast("수정할 예산 항목이 없습니다.", "warn");
+          return;
+        }
+        if (!nextName || !nextLimit || nextLimit <= 0) {
+          showToast("수정할 예산 항목명과 한도 금액을 입력해 주세요.", "warn");
+          return;
+        }
+        state.budgets = state.budgets.map((b) =>
+          b.id === targetId
+            ? {
+                ...b,
+                name: nextName,
+                targetCategory: nextName,
+                limitAmount: nextLimit,
+                beforeThreshold: nextBefore,
+                alertOver: nextOver,
+                alertBefore: nextBeforeAlert
+              }
+            : b
+        );
+        saveState();
+        showToast(`[${nextName}] 예산이 수정되었습니다.`, "success");
+        renderApp();
       });
 
       // 10. 백업 & 복원 (마이그레이션 브릿지)
@@ -3870,8 +4268,6 @@
     window.addEventListener("DOMContentLoaded", () => {
       renderApp();
     });
-
-     
   </script>
 </body>
 </html>
