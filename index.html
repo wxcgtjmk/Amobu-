@@ -209,6 +209,20 @@
       background-color: var(--accent-primary-fg);
     }
 
+     /* 아이폰 하단 내비게이션바 겹치는 공간 분리 */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding-top: 8px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 16px));
+}
+
+.app-main {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 20px));
+}
     /* 인쇄 / PDF 전용 스타일 */
     @media print {
       body * {
@@ -3856,6 +3870,57 @@
     window.addEventListener("DOMContentLoaded", () => {
       renderApp();
     });
+
+    // 기본 가계부 판별 헬퍼 (기본 플래그, 대표 ID, 또는 첫 번째 가계부 기준)
+function isDefaultLedger(ledger, index = 0) {
+  if (!ledger) return false;
+  return Boolean(
+    ledger.isDefault ||
+    ledger.id === "acc-1" ||
+    ledger.id === "default" ||
+    index === 0
+  );
+}
+
+// 기본 가계부 이름·부제목 수정
+function updateLedgerMeta(ledgerId, nextName, nextSubtitle) {
+  const trimmedName = String(nextName ?? "").trim();
+  const trimmedSub = String(nextSubtitle ?? "").trim();
+
+  state.ledgers = state.ledgers.map((ledger) => {
+    if (ledger.id !== ledgerId) return ledger;
+    return {
+      ...ledger,
+      name: trimmedName || ledger.name,
+      subtitle: trimmedSub,
+    };
+  });
+
+  saveState();
+  renderAll();
+}
+
+// 가계부 삭제 함수 (기본 가계부는 무조건 차단)
+function deleteLedger(ledgerId) {
+  const targetIndex = state.ledgers.findIndex((l) => l.id === ledgerId);
+  if (targetIndex === -1) return { ok: false, reason: "not-found" };
+
+  if (isDefaultLedger(state.ledgers[targetIndex], targetIndex)) {
+    alert("기본 가계부는 삭제할 수 없습니다.");
+    return { ok: false, reason: "default-protected" };
+  }
+
+  state.ledgers = state.ledgers.filter((l) => l.id !== ledgerId);
+
+  // 삭제한 가계부를 보고 있었다면 기본 가계부로 전환
+  if (state.activeLedgerId === ledgerId) {
+    state.activeLedgerId = state.ledgers[0]?.id || "acc-1";
+  }
+
+  saveState();
+  renderAll();
+  return { ok: true };
+}
   </script>
 </body>
 </html>
