@@ -216,11 +216,25 @@
     .amobu-main-wrap {
       padding-bottom: calc(144px + env(safe-area-inset-bottom, 32px));
     }
-    /* 팝업 내부 하단 버튼이 아이폰 하단 내비게이션바 및 홈 인디케이터와 겹치지 않도록 안전 구역 확보 */
+    /* 팝업이 상단 헤더 및 하단 내비게이션바를 침범하지 않고 모바일에서도 상단 접근 및 내부 스크롤이 원활하도록 안전 구역 설정 */
+    #modal-root {
+      top: calc(104px + env(safe-area-inset-top, 0px));
+      bottom: calc(76px + env(safe-area-inset-bottom, 20px));
+      left: 0;
+      right: 0;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: center;
+      overscroll-behavior: contain;
+    }
     .amobu-modal-sheet {
-      max-height: calc(100dvh - 108px - env(safe-area-inset-bottom, 20px));
-      margin-bottom: calc(76px + env(safe-area-inset-bottom, 20px));
-      padding-bottom: calc(28px + env(safe-area-inset-bottom, 20px));
+      width: 100%;
+      max-height: 100%;
+      margin: auto 0;
+      padding-bottom: 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
     /* 인쇄 / PDF 전용 스타일 */
     @media print {
@@ -283,8 +297,7 @@
   </nav>
 
   <!-- 모달 컨테이너 -->
-  <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
-    style="padding-bottom: calc(72px + env(safe-area-inset-bottom, 20px));"></div>
+  <div id="modal-root" class="fixed z-50 hidden bg-transparent"></div>
 
   <!-- 숨김 캔버스 & 인쇄 전용 영역 -->
   <canvas id="export-canvas" class="hidden"></canvas>
@@ -740,6 +753,7 @@
       formReceiptDataUrl: "",
       formDetectedLocation: "",
       proIsRecurring: false,
+      proRecStartDate: "",
       proRecFreq: "monthly",
       proRecWeekdays: [1],
       proRecDaysOfMonth: [new Date().getDate()],
@@ -1430,6 +1444,7 @@
         .reduce((s, t) => s + Number(t.amount || 0), 0);
 
       const allUniqueSubs = Array.from(new Set(categories.flatMap((c) => c.subs || [])));
+      if (!uiState.proRecStartDate) uiState.proRecStartDate = getTodayDateStr();
       if (!uiState.proRecYearDate) uiState.proRecYearDate = getTodayDateStr();
 
       const hideExtraFields = uiState.proIsRecurring && !uiState.proShowHiddenSettings;
@@ -1573,6 +1588,10 @@
               uiState.proIsRecurring
                 ? `
                   <div class="sqm-elevated p-3 space-y-2.5 border-2" style="border-color: var(--accent-wood);">
+                    <div class="min-w-0 pb-2 border-b" style="border-color: var(--border-crisp);">
+                      <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">시작 날짜 선택</label>
+                      <input id="pro-rec-start-date" type="date" value="${escapeHtml(uiState.proRecStartDate)}" class="sqm-input min-w-0 max-w-full w-full text-xs" />
+                    </div>
                     <div class="flex items-center justify-between">
                       <span class="text-xs font-bold" style="color: var(--accent-wood);">정기 반복 주기 설정</span>
                       <span class="text-[10px] px-1.5 py-0.5 rounded-[5px]" style="background-color: var(--bg-subtle); color: var(--text-muted);">
@@ -1613,6 +1632,10 @@
                         <div class="toggle-thumb"></div>
                       </div>
                     </div>
+
+                    <p class="pt-2 border-t text-[11px] leading-relaxed" style="border-color: var(--border-crisp); color: var(--text-muted);">
+                      이미 종료된 정기 수입·지출을 기록하고 싶으신가요? 설정에서 기간을 지정할 수 있습니다.
+                    </p>
                   </div>
                 `
                 : ""
@@ -1796,6 +1819,10 @@
           uiState.proShowHiddenSettings = false;
         }
         renderApp();
+      });
+
+      document.getElementById("pro-rec-start-date")?.addEventListener("change", (e) => {
+        uiState.proRecStartDate = e.target.value;
       });
 
       container.querySelectorAll(".pro-rec-freq-btn").forEach((btn) => {
@@ -2031,9 +2058,9 @@
             location = (document.getElementById("pro-location")?.value || "").trim();
           }
         }
-
+        const recStartDate = uiState.proRecStartDate || getTodayDateStr();
         const datetime = isRecurring
-          ? `${getTodayDateStr()}T00:00`
+          ? `${recStartDate}T00:00`
           : document.getElementById("pro-datetime").value || getCurrentDatetimeLocal();
 
         const newTx = {
@@ -2072,14 +2099,14 @@
             paymentGroup,
             paymentName,
             frequency: uiState.proRecFreq,
-            startDate: getTodayDateStr(),
+            startDate: recStartDate,
             dayOfMonth: sortedDoms[0] || new Date().getDate(),
             daysOfMonth: sortedDoms,
             weekday: sortedWds[0] ?? 1,
             weekdays: sortedWds,
             monthDay: yearMd,
             continueForever: true,
-            autoStartDate: getTodayDateStr(),
+            autoStartDate: recStartDate,
             createdIn: "pro"
           });
         }
@@ -3405,6 +3432,8 @@
       renderModalContent();
       modalRoot.classList.remove("hidden");
       modalRoot.classList.add("flex");
+      const sheet = modalRoot.querySelector(".amobu-modal-sheet");
+      if (sheet) sheet.scrollTop = 0;
     }
 
     function exportSingleItemAsImage(tx) {
@@ -3605,8 +3634,11 @@
 
     function openRecurringContinuePrompt({ startStr, endStr, onConfirm }) {
       const overlay = document.createElement("div");
-      overlay.className = "fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4";
-      overlay.style.paddingBottom = "calc(80px + env(safe-area-inset-bottom, 20px))";
+      overlay.className = "fixed z-[70] flex items-center justify-center bg-transparent p-4";
+      overlay.style.top = "calc(104px + env(safe-area-inset-top, 0px))";
+      overlay.style.bottom = "calc(76px + env(safe-area-inset-bottom, 20px))";
+      overlay.style.left = "0";
+      overlay.style.right = "0";
       overlay.innerHTML = `
         <div class="sqm-card amobu-modal-sheet w-full max-w-sm p-5 space-y-4 overflow-y-auto">
           <div class="space-y-1.5">
@@ -4380,6 +4412,8 @@
 
       modalRoot.classList.remove("hidden");
       modalRoot.classList.add("flex");
+      const sheet = modalRoot.querySelector(".amobu-modal-sheet");
+      if (sheet) sheet.scrollTop = 0;
 
       const closeSettingsModal = () => {
         modalRoot.classList.add("hidden");
@@ -4570,6 +4604,8 @@
           if (panelName === "expense") expPanel?.classList.remove("hidden");
           else if (panelName === "income") incPanel?.classList.remove("hidden");
           else pickerView?.classList.remove("hidden");
+          const sheet = modalRoot.querySelector(".amobu-modal-sheet");
+          if (sheet) sheet.scrollTop = 0;
         }
 
         document.getElementById("btn-choose-exp-cat")?.addEventListener("click", () => showCategoryPanel("expense"));
