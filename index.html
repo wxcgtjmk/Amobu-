@@ -2198,9 +2198,9 @@
     function renderProAnalyticsView(container) {
       const views = [
         { id: "list", label: "리스트" },
-        { id: "pie", label: "원형 그래프" },
-        { id: "bar", label: "시간대별 그래프" },
-        { id: "radar", label: "다각형 그래프" }
+        { id: "pie", label: "원형" },
+        { id: "bar", label: "시간대별" },
+        { id: "radar", label: "다각형" }
       ];
 
       container.innerHTML = `
@@ -4760,7 +4760,7 @@
               <button type="button" id="btn-backup-copy" class="sqm-btn sqm-btn-primary py-2.5 px-2 text-xs">업데이트 준비 (클립보드 복사)</button>
               <button type="button" id="btn-backup-file" class="sqm-btn py-2.5 px-2 text-xs" style="background-color: var(--bg-elevated);">JSON 파일 저장</button>
             </div>
-            <textarea id="migration-json-box" rows="4" placeholder="복사된 JSON 데이터가 여기에 표시되거나, 복원할 JSON 텍스트를 붙여넣으세요." class="sqm-input text-[11px] font-mono"></textarea>
+            <textarea id="migration-json-box" rows="4" placeholder="결과값(자동작성된 텍스트 수정하지 마세요)." class="sqm-input text-[11px] font-mono"></textarea>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" id="btn-restore-text" class="sqm-btn py-2 px-2 text-xs" style="background-color: var(--bg-elevated);">텍스트로 데이터 불러오기</button>
               <label class="sqm-btn py-2 px-2 text-xs text-center cursor-pointer" style="background-color: var(--bg-elevated);">
@@ -4808,7 +4808,7 @@
               <div class="flex items-center justify-between gap-3">
                 <div>
                   <div class="text-xs font-bold">메인화면 공유버튼 숨기기</div>
-                  <div class="text-[11px]" style="color: var(--text-muted);">끄면 첫 화면 상단의 공유 버튼이 다시 표시됩니다.</div>
+                  <div class="text-[11px]" style="color: var(--text-muted);">숨긴 이후에도 Amobu앱 공유하기 버튼을 통해 공유가 가능합니다.</div>
                 </div>
                 <div id="setting-hide-share-toggle" class="toggle-track ${state.settings.hideMainShareBtn ? "active" : ""}">
                   <div class="toggle-thumb"></div>
